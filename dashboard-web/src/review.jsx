@@ -803,6 +803,7 @@ function GmailPanel({ toast }) {
   const [sweep, setSweep] = useStateRv(null);
   const sweepRef = useRefRv(null); sweepRef.current = sweep;
   const [busy, setBusy] = useStateRv(false);
+  const busyRef = useRefRv(false); busyRef.current = busy;
   const [howTo, setHowTo] = useStateRv(false);
 
   // Health, not status: /status.expired reflects the ≈1h access token (stale most
@@ -817,7 +818,9 @@ function GmailPanel({ toast }) {
 
   const checkEmail = () => {
     const prev = sweepRef.current;
-    setBusy(true); setSweep(null);
+    // Keep the current sweep on screen while re-checking, so an automatic poll never
+    // wipes bounces the user is partway through confirming.
+    setBusy(true);
     Promise.all([
       fetch('/api/google/scan-bounces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dryRun: true, since: GMAIL_SINCE }) }).then(r => r.json()),
       fetch(`/api/google/replies?since=${GMAIL_SINCE}`).then(r => r.json()),
@@ -841,9 +844,16 @@ function GmailPanel({ toast }) {
       .then(results => {
         const errs = results.filter(r => r.error);
         const flipped = results.reduce((n, r) => n + (r.flipped || 0), 0);
+        // Drop only the proposals that were written (a flip, or already bounced) and
+        // keep the rest of the sweep on screen. Clearing the whole sweep here hid
+        // every other pending bounce and forced a Gmail re-check, which Google
+        // rate-limits right after the sweep that found them.
+        const done = new Set(confirm.filter((_, i) => !results[i].error));
+        setSweep(s => (s && s.bounces)
+          ? { ...s, bounces: { ...s.bounces, proposed: (s.bounces.proposed || []).filter(p => !done.has(p.key)) } }
+          : s);
         if (errs.length) { toast && toast(errs[0].error, 'error'); return; }
-        toast && toast(`Applied ${flipped} bounce flip${flipped === 1 ? '' : 's'}. Click "Check email" to refresh.`, 'success');
-        setSweep(null);
+        toast && toast(`Marked ${flipped} bounced.`, 'success');
       })
       .catch(e => toast && toast(e.message, 'error')).finally(() => setBusy(false));
   };
@@ -872,6 +882,7 @@ function GmailPanel({ toast }) {
     if (!st || !st.connected || !st.healthy) return undefined;
     const iv = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
+      if (busyRef.current) return;
       try { localStorage.setItem(GMAIL_AUTOSCAN_KEY, String(Date.now())); } catch { /* private mode */ }
       checkEmail();
     }, GMAIL_POLL_MS);
