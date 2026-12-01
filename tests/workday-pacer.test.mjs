@@ -51,7 +51,7 @@ console.log('workday-pacer.test.mjs');
 
 {
   let called = 0;
-  const pacer = createWorkdayPacer();
+  const pacer = createWorkdayPacer({ maxTenantStrikes: 1 });
   pacer.trip('HTTP 429');
   let message = '';
   try {
@@ -62,6 +62,47 @@ console.log('workday-pacer.test.mjs');
   check(pacer.tripped, 'trip marks the pacer as tripped');
   check(message.startsWith('Workday paused for this scan:'), 'a tripped pacer rejects with the paused prefix');
   check(called === 0, 'a tripped pacer does not call the request function');
+}
+
+{
+  let called = false;
+  const pacer = createWorkdayPacer();
+  pacer.trip('HTTP 429', 'widget-one.example');
+  pacer.trip('HTTP 503', 'widget-two.example');
+  const result = await pacer.run(async () => {
+    called = true;
+    return 'continued';
+  });
+  check(pacer.tripped === false && pacer.strikes === 2,
+    'two distinct tenant strikes do not trip the default pacer');
+  check(called && result === 'continued', 'a later request still runs after two tenant strikes');
+}
+
+{
+  const pacer = createWorkdayPacer();
+  pacer.trip('HTTP 429', 'repeat-widgets.example');
+  pacer.trip('HTTP 429', 'repeat-widgets.example');
+  pacer.trip('HTTP 429', 'repeat-widgets.example');
+  check(pacer.strikes === 1 && pacer.tripped === false,
+    'repeated strikes from one tenant count once');
+}
+
+{
+  let called = false;
+  const pacer = createWorkdayPacer();
+  pacer.trip('HTTP 429', 'widget-one.example');
+  pacer.trip('HTTP 503', 'widget-two.example');
+  pacer.trip('HTTP 403', 'widget-three.example');
+  let message = '';
+  try {
+    await pacer.run(async () => { called = true; });
+  } catch (err) {
+    message = err.message;
+  }
+  check(pacer.tripped && pacer.strikes === 3, 'three distinct tenant strikes trip the default pacer');
+  check(message.startsWith('Workday paused for this scan:') && called === false,
+    'a globally paused pacer rejects later requests');
+  check(pacer.reason.includes('3 Workday tenants'), 'the pause reason reports the tenant count');
 }
 
 {

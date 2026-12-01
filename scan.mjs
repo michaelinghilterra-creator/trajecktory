@@ -84,6 +84,7 @@ function readEnvInteger(name, minimum) {
 const workdayPacer = createWorkdayPacer({
   gapMs: readEnvInteger('TJK_WORKDAY_GAP_MS', 0),
   maxPagesPerBoard: readEnvInteger('TJK_WORKDAY_MAX_PAGES', 1),
+  maxTenantStrikes: readEnvInteger('TJK_WORKDAY_MAX_STRIKES', 1),
 });
 
 const ATS_CONCURRENCY = readEnvInteger('TJK_ATS_CONCURRENCY', 1) ?? 4;
@@ -449,7 +450,7 @@ async function fetchWorkdayJobs(apiUrl, baseUrl, companyName, site) {
           signal: controller.signal,
         });
         if ([403, 429, 503].includes(res.status)) {
-          workdayPacer.trip(`HTTP ${res.status}`);
+          workdayPacer.trip(`HTTP ${res.status}`, new URL(apiUrl).hostname);
           throw new Error(`HTTP ${res.status}`);
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -914,6 +915,8 @@ async function main() {
 
   if (workdayPacer.tripped) {
     console.log(`\nWorkday paused this scan after ${workdayPacer.reason}; ${workdayBoardsSkipped} boards skipped.`);
+  } else if (workdayPacer.strikes > 0) {
+    console.log(`\nWorkday: ${workdayPacer.strikes} board(s) refused with a rate-limit status; the other Workday boards were still scanned.`);
   }
   for (const family of ATS_FAMILIES) {
     const pacer = atsPacers[family];
