@@ -552,6 +552,7 @@ for (const suite of [
   'tests/workflow-persistence.test.mjs',
   'tests/triage-results.test.mjs',
   'tests/portal-additions.test.mjs',
+  'tests/agent-scan-queries.test.mjs',
   'tests/backfill-tracker-urls.test.mjs',
   'tests/audit-orphan-reports.test.mjs',
   'tests/agent-prompts.test.mjs',
