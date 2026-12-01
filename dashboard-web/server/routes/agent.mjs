@@ -7,7 +7,7 @@ import { ROOT_DIR, DATA_DIR, APPS_MD } from '../config.mjs';
 import { reconcileHandled } from '../../../lib/pipeline.mjs';
 import { reconcileTriageResults } from '../../../lib/reconcile-triage.mjs';
 import { clearClosedFromNeedsManual } from '../../../lib/needs-manual.mjs';
-import { parsePortalAdditions, outputHasPortalBlock, mergePortalAdditions, writeTrackedCompanyList, START_MARKER as PORTAL_START, END_MARKER as PORTAL_END } from '../../../lib/portal-additions.mjs';
+import { parsePortalAdditions, outputHasPortalBlock, portalBlockSource, mergePortalAdditions, writeTrackedCompanyList, START_MARKER as PORTAL_START, END_MARKER as PORTAL_END } from '../../../lib/portal-additions.mjs';
 import { scanDiscoveryStalled, scanDiscoveryNoBlock } from '../../../lib/scan-stall.mjs';
 import { createStreamFacts } from '../lib/agent-stream-facts.mjs';
 import { buildScanDiscoverySummary, diagnoseEmptyEval, diagnoseEmptyScan, logAgentRun, readAgentRuns, rollupByDay, sumRollup } from '../lib/agent-log.mjs';
@@ -21,6 +21,7 @@ import { localToday } from '../../../lib/local-date.mjs';
 import { agentTail } from '../lib/agent-summary.mjs';
 import { checkSelfDuplicate } from '../../../lib/self-dup-check.mjs';
 import { atomicWriteFileSync } from '../../../lib/atomic-write.mjs';
+import { pickAgentScanQueries, agentScanQueryInstruction } from '../../../lib/agent-scan-queries.mjs';
 
 export const router = express.Router();
 
@@ -402,6 +403,17 @@ function dashboardConstraints(mode, opts) {
     'doing so ends the run with nothing written. When something is ambiguous, choose the ' +
     'most reasonable interpretation, state that assumption in one line, and finish the task.';
 
+  // Shell hygiene for the sandboxed run. The permission layer treats every part of
+  // a chained command as its own command, so `node fetch-jd.mjs <url>; echo "EXIT:$?"`
+  // is refused for the echo half and the whole turn is wasted. The run logs showed
+  // these refusals as the commonest tool error in Evaluate batches, alongside the
+  // AGENTS.md session update check, which means nothing in a headless run.
+  const shellHygiene =
+    ' Run each shell command on its own: never chain commands with &&, ;, || or a pipe, ' +
+    'and never append echo $? or similar, because the tool result already reports the exit code. ' +
+    'Create and edit files with the Write and Edit tools, never with echo, printf or shell redirection. ' +
+    'Skip the AGENTS.md session update check (node update-system.mjs check): it does not apply to a dashboard run.';
+
   // Snapshot the posting text. A posting disappears the day it is filled, and the
   // report only ever kept the URL, so preparing for a later interview round meant
   // hoping the page was still up. It usually is not: a tester reached a fifth
@@ -418,7 +430,7 @@ function dashboardConstraints(mode, opts) {
   const common = (relax
     ? "Dashboard run, follow these constraints strictly. This run uses the user's Anthropic API key, so you may parallelize work across the batch to go faster, but stay strictly bounded by the batch cap below and never exceed it. Playwright is unavailable in this environment."
     : 'Dashboard run, follow these constraints strictly. Work inline and never spawn subagents or background agents, because this run shares a single Claude subscription and parallel agents trip usage limits. Playwright is unavailable in this environment.'
-  ) + noQuestions;
+  ) + noQuestions + shellHygiene;
   // TEST CAP (temporary): when TJK_TEST_LIMIT is set, hard-limit how many
   // postings the Claude steps touch, so testing does not burn the whole quota.
   const limit = parseInt(process.env.TJK_TEST_LIMIT, 10) || 0;
@@ -451,8 +463,10 @@ function dashboardConstraints(mode, opts) {
   // a duplicate up front is cheaper than one that adds it and gets it filtered.
   if (mode === 'scan') {
     const cap = limit > 0 ? ` TEST MODE (TJK_TEST_LIMIT=${limit}): list at most ${limit} new companies in the block, then stop.` : '';
+    const picked = pickAgentScanQueries({ portalsPath: path.join(ROOT_DIR, 'portals.yml'), dataDir: DATA_DIR });
+    const queryLine = agentScanQueryInstruction(picked.queries);
     return ' ' + common + ' Your FIRST and mandatory step is to run `node scan.mjs` from the repo root ONCE. That script IS the entire ATS API tier: it hits every tracked_companies Greenhouse/Ashby/Lever board, applies the portals.yml title_filter, dedups against data/scan-history.tsv + data/pipeline.md + data/applications.md, and writes every new live posting into data/pipeline.md itself — all zero-token. Do NOT WebFetch ATS boards by hand, do NOT re-implement the title filter, and do NOT write any test/helper script (buildTitleFilter and the whole API tier already live in scan.mjs); doing so wastes the turn budget for no gain.' +
-      ' After scan.mjs finishes, spend the REST of this run on the one thing it cannot do: use WebSearch to discover companies NOT yet in portals.yml tracked_companies that run their careers on a Greenhouse, Ashby, or Lever job board. Pace the searches a few at a time. BEFORE you search, Read data/tracked-companies.txt IN FULL with the Read tool: it lists every company already tracked, several per line, and its last line begins "# END OF LIST" with the total. Do NOT grep, head, or tail that file or portals.yml: a partial view of the list is exactly how already-tracked companies get proposed again and the searches are wasted. If you do not see the "# END OF LIST" line, you have not read it all, so read the rest. Never propose a company that is on that list.' +
+      ' After scan.mjs finishes, spend the REST of this run on the one thing it cannot do: use WebSearch to discover companies NOT yet in portals.yml tracked_companies that run their careers on a Greenhouse, Ashby, or Lever job board. Pace the searches a few at a time. BEFORE you search, Read data/tracked-companies.txt IN FULL with the Read tool: it lists every company already tracked, several per line, and its last line begins "# END OF LIST" with the total. Do NOT grep, head, or tail that file or portals.yml: a partial view of the list is exactly how already-tracked companies get proposed again and the searches are wasted. If you do not see the "# END OF LIST" line, you have not read it all, so read the rest. Never propose a company that is on that list.' + queryLine +
       ' You MUST actually CALL the WebSearch tool to run these searches — issue at least 6 WebSearch queries this run. Do NOT print, echo, or describe a search in prose (e.g. a Bash echo "performing discovery searches…") as a stand-in for calling the tool: narration is not a search, and a run that announces searching without issuing a real WebSearch call is a FAILED run, not a completed one. Call WebSearch directly.' +
       ' Do NOT edit portals.yml, and do NOT add anything to data/pipeline.md yourself — you cannot write portals.yml here (it is intentionally read-only to this run), and a role you found only through WebSearch has not actually been read, so adding it would file a guessed posting. Instead, hand the companies to the dashboard as structured data and let it do the writing: for each genuinely new company, output ONE JSON object with exactly three keys — "name" (the company display name), "ats" (one of "greenhouse", "ashby", or "lever"), and "slug" (the board identifier, i.e. the path segment right after the ATS host: jobs.ashbyhq.com/<slug>, jobs.lever.co/<slug>, or job-boards.greenhouse.io/<slug>). Do NOT include a URL, careers_url, or api field — the dashboard builds those from ats+slug itself, verifies the board is live, adds the new companies to portals.yml, and then scans their real boards for live matching roles. Only list a company whose board slug you actually saw in a real ATS URL; never guess a slug.' +
       ` Emit the companies as a single valid JSON array between these two exact marker lines, each marker alone on its own line, standard double-quote JSON, no markdown code fence:` +
@@ -806,6 +820,7 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
 
     let buf = '';
     let resultText = '';
+    const assistantTexts = []; // top-level assistant text blocks, in order (scan block may be in any)
     let isError = false;
     let settled = false;
     // Unique ids of evaluations completed this run (report or TSV write, deduped
@@ -869,6 +884,7 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
         let activity = job.activity;
         for (const block of ev.message.content) {
           if (block.type === 'text' && block.text) {
+            if (!ev.parent_tool_use_id) assistantTexts.push(block.text);
             activity = block.text.trim().split('\n')[0].slice(0, 160);
           } else if (block.type === 'tool_use') {
             const s = summarizeToolUse(block);
@@ -1047,10 +1063,10 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
         agentJobs.set(jobId, { ...cur, emptyDiagnosis: keep ? cur.emptyDiagnosis : (diagnosis || undefined) });
       }
       if (opts.deferLog) {
-        resolve({ ok, result: resultText, error: err, logRecord });
+        resolve({ ok, result: resultText, error: err, logRecord, assistantTexts });
       } else {
         logAgentRun(logRecord);
-        resolve({ ok, result: resultText, error: err });
+        resolve({ ok, result: resultText, error: err, assistantTexts });
       }
     });
   });
@@ -1191,7 +1207,7 @@ async function runAgent(jobId, mode, target) {
             return { added: 0, entries: [], skippedDuplicate: 0, skippedOwned: 0, skippedDead: 0, collisions: [], rolesAdded: 0, error: (e && e.message) || String(e) };
           }
         };
-        portalMerge = await mergeDiscovery(res.result || '');
+        portalMerge = await mergeDiscovery(portalBlockSource(res.result, res.assistantTexts));
 
     // STALL GUARD (the enforced half of the fix; the prompt lines are advisory).
     // A small model sometimes narrates the open-ended discovery step and ends the
@@ -1204,7 +1220,7 @@ async function runAgent(jobId, mode, target) {
         const searches1 = (agentJobs.get(jobId) || {}).webSearchCount || 0;
         const firstNoSearch = scanDiscoveryStalled({ webSearchCount: searches1, added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
         const firstNoBlock = !firstNoSearch
-          && scanDiscoveryNoBlock({ blockPresent: outputHasPortalBlock(res.result), added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
+          && scanDiscoveryNoBlock({ blockPresent: outputHasPortalBlock(portalBlockSource(res.result, res.assistantTexts)), added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
         if (firstNoSearch || firstNoBlock) {
           scanStalled = true;
           scanRetried = true;
@@ -1215,7 +1231,7 @@ async function runAgent(jobId, mode, target) {
           if (retry.ok) {
             const j2 = agentJobs.get(jobId) || {};
             agentJobs.set(jobId, { ...j2, status: 'running', activity: 'Adding discovered companies to your scan list…' });
-            portalMerge = await mergeDiscovery(retry.result || '');
+            portalMerge = await mergeDiscovery(portalBlockSource(retry.result, retry.assistantTexts));
           }
           // Did the retry break the stall? webSearchCount is cumulative across both
           // runClaudeAgent calls on this job, so a non-zero total means the retry did
@@ -1224,7 +1240,7 @@ async function runAgent(jobId, mode, target) {
           const searches2 = (agentJobs.get(jobId) || {}).webSearchCount || 0;
           const stillNoSearch = scanDiscoveryStalled({ webSearchCount: searches2, added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
           const stillNoBlock = !stillNoSearch && scanDiscoveryNoBlock({
-            blockPresent: outputHasPortalBlock(retry.ok ? retry.result : res.result),
+            blockPresent: outputHasPortalBlock(retry.ok ? portalBlockSource(retry.result, retry.assistantTexts) : portalBlockSource(res.result, res.assistantTexts)),
             added: portalMerge.added,
             rolesAdded: portalMerge.rolesAdded,
           });
