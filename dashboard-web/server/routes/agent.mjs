@@ -402,6 +402,17 @@ function dashboardConstraints(mode, opts) {
     'doing so ends the run with nothing written. When something is ambiguous, choose the ' +
     'most reasonable interpretation, state that assumption in one line, and finish the task.';
 
+  // Shell hygiene for the sandboxed run. The permission layer treats every part of
+  // a chained command as its own command, so `node fetch-jd.mjs <url>; echo "EXIT:$?"`
+  // is refused for the echo half and the whole turn is wasted. The run logs showed
+  // these refusals as the commonest tool error in Evaluate batches, alongside the
+  // AGENTS.md session update check, which means nothing in a headless run.
+  const shellHygiene =
+    ' Run each shell command on its own: never chain commands with &&, ;, || or a pipe, ' +
+    'and never append echo $? or similar, because the tool result already reports the exit code. ' +
+    'Create and edit files with the Write and Edit tools, never with echo, printf or shell redirection. ' +
+    'Skip the AGENTS.md session update check (node update-system.mjs check): it does not apply to a dashboard run.';
+
   // Snapshot the posting text. A posting disappears the day it is filled, and the
   // report only ever kept the URL, so preparing for a later interview round meant
   // hoping the page was still up. It usually is not: a tester reached a fifth
@@ -418,7 +429,7 @@ function dashboardConstraints(mode, opts) {
   const common = (relax
     ? "Dashboard run, follow these constraints strictly. This run uses the user's Anthropic API key, so you may parallelize work across the batch to go faster, but stay strictly bounded by the batch cap below and never exceed it. Playwright is unavailable in this environment."
     : 'Dashboard run, follow these constraints strictly. Work inline and never spawn subagents or background agents, because this run shares a single Claude subscription and parallel agents trip usage limits. Playwright is unavailable in this environment.'
-  ) + noQuestions;
+  ) + noQuestions + shellHygiene;
   // TEST CAP (temporary): when TJK_TEST_LIMIT is set, hard-limit how many
   // postings the Claude steps touch, so testing does not burn the whole quota.
   const limit = parseInt(process.env.TJK_TEST_LIMIT, 10) || 0;
