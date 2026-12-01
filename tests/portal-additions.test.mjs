@@ -21,7 +21,7 @@ import { join } from 'path';
 import yaml from 'js-yaml';
 import { makeSandbox } from './helpers/sandbox.mjs';
 import {
-  outputHasPortalBlock, parsePortalAdditions, sanitizeCompanyName, verifyBoardLive, mergePortalAdditions,
+  outputHasPortalBlock, portalBlockSource, parsePortalAdditions, sanitizeCompanyName, verifyBoardLive, mergePortalAdditions,
   START_MARKER, END_MARKER,
 } from '../lib/portal-additions.mjs';
 
@@ -223,6 +223,46 @@ owned_elsewhere:
     && !written.tracked_companies.some(c => c.name === 'Example Co')
     && written.owned_elsewhere.length === 1,
   'the writer keeps owned companies out of tracked_companies');
+}
+
+{
+  const result = wrap([{ name: 'Result Widgets', ats: 'greenhouse', slug: 'result-widgets' }]);
+  const earlier = wrap([{ name: 'Earlier Widgets', ats: 'lever', slug: 'earlier-widgets' }]);
+  check(portalBlockSource(result, [earlier]) === result,
+    'the result block wins over an earlier assistant block');
+}
+{
+  const result = 'Scan complete. 0 new offers.';
+  const middle = wrap([{ name: 'Middle Widgets', ats: 'ashby', slug: 'middle-widgets' }]);
+  check(portalBlockSource(result, ['Starting discovery.', middle, 'Running scan.mjs now.']) === middle,
+    'an earlier assistant block is used when the result has none');
+}
+{
+  const first = wrap([{ name: 'First Widgets', ats: 'lever', slug: 'first-widgets' }]);
+  const later = wrap([{ name: 'Later Widgets', ats: 'greenhouse', slug: 'later-widgets' }]);
+  check(portalBlockSource('Scan complete.', [first, later]) === later,
+    'the later of two earlier assistant blocks is used');
+}
+{
+  const result = 'Scan complete. 0 new offers.';
+  check(portalBlockSource(result, ['Starting discovery.', 'Running scan.mjs now.']) === result,
+    'the unchanged result is returned when no block exists');
+}
+{
+  const result = 'Scan complete. 0 new offers.';
+  check(portalBlockSource(result, undefined) === result && portalBlockSource(result, 'not an array') === result,
+    'invalid assistant text collections return the result without throwing');
+}
+{
+  const block = `${START_MARKER}\n${JSON.stringify([
+    { name: 'Fresh Widgets', ats: 'greenhouse', slug: 'fresh-widgets' },
+  ])}\n${END_MARKER}`;
+  const { companies, errors } = parsePortalAdditions(portalBlockSource(
+    'Scan complete. 0 new offers.',
+    [block, 'Running scan.mjs now.'],
+  ));
+  check(companies.length === 1 && errors.length === 0,
+    'an earlier valid block parses end to end');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

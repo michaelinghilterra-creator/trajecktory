@@ -7,7 +7,7 @@ import { ROOT_DIR, DATA_DIR, APPS_MD } from '../config.mjs';
 import { reconcileHandled } from '../../../lib/pipeline.mjs';
 import { reconcileTriageResults } from '../../../lib/reconcile-triage.mjs';
 import { clearClosedFromNeedsManual } from '../../../lib/needs-manual.mjs';
-import { parsePortalAdditions, outputHasPortalBlock, mergePortalAdditions, writeTrackedCompanyList, START_MARKER as PORTAL_START, END_MARKER as PORTAL_END } from '../../../lib/portal-additions.mjs';
+import { parsePortalAdditions, outputHasPortalBlock, portalBlockSource, mergePortalAdditions, writeTrackedCompanyList, START_MARKER as PORTAL_START, END_MARKER as PORTAL_END } from '../../../lib/portal-additions.mjs';
 import { scanDiscoveryStalled, scanDiscoveryNoBlock } from '../../../lib/scan-stall.mjs';
 import { createStreamFacts } from '../lib/agent-stream-facts.mjs';
 import { buildScanDiscoverySummary, diagnoseEmptyEval, diagnoseEmptyScan, logAgentRun, readAgentRuns, rollupByDay, sumRollup } from '../lib/agent-log.mjs';
@@ -806,6 +806,7 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
 
     let buf = '';
     let resultText = '';
+    const assistantTexts = []; // top-level assistant text blocks, in order (scan block may be in any)
     let isError = false;
     let settled = false;
     // Unique ids of evaluations completed this run (report or TSV write, deduped
@@ -869,6 +870,7 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
         let activity = job.activity;
         for (const block of ev.message.content) {
           if (block.type === 'text' && block.text) {
+            if (!ev.parent_tool_use_id) assistantTexts.push(block.text);
             activity = block.text.trim().split('\n')[0].slice(0, 160);
           } else if (block.type === 'tool_use') {
             const s = summarizeToolUse(block);
@@ -1047,10 +1049,10 @@ function runClaudeAgent(jobId, mode, target, opts = {}) {
         agentJobs.set(jobId, { ...cur, emptyDiagnosis: keep ? cur.emptyDiagnosis : (diagnosis || undefined) });
       }
       if (opts.deferLog) {
-        resolve({ ok, result: resultText, error: err, logRecord });
+        resolve({ ok, result: resultText, error: err, logRecord, assistantTexts });
       } else {
         logAgentRun(logRecord);
-        resolve({ ok, result: resultText, error: err });
+        resolve({ ok, result: resultText, error: err, assistantTexts });
       }
     });
   });
@@ -1191,7 +1193,7 @@ async function runAgent(jobId, mode, target) {
             return { added: 0, entries: [], skippedDuplicate: 0, skippedOwned: 0, skippedDead: 0, collisions: [], rolesAdded: 0, error: (e && e.message) || String(e) };
           }
         };
-        portalMerge = await mergeDiscovery(res.result || '');
+        portalMerge = await mergeDiscovery(portalBlockSource(res.result, res.assistantTexts));
 
     // STALL GUARD (the enforced half of the fix; the prompt lines are advisory).
     // A small model sometimes narrates the open-ended discovery step and ends the
@@ -1204,7 +1206,7 @@ async function runAgent(jobId, mode, target) {
         const searches1 = (agentJobs.get(jobId) || {}).webSearchCount || 0;
         const firstNoSearch = scanDiscoveryStalled({ webSearchCount: searches1, added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
         const firstNoBlock = !firstNoSearch
-          && scanDiscoveryNoBlock({ blockPresent: outputHasPortalBlock(res.result), added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
+          && scanDiscoveryNoBlock({ blockPresent: outputHasPortalBlock(portalBlockSource(res.result, res.assistantTexts)), added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
         if (firstNoSearch || firstNoBlock) {
           scanStalled = true;
           scanRetried = true;
@@ -1215,7 +1217,7 @@ async function runAgent(jobId, mode, target) {
           if (retry.ok) {
             const j2 = agentJobs.get(jobId) || {};
             agentJobs.set(jobId, { ...j2, status: 'running', activity: 'Adding discovered companies to your scan list…' });
-            portalMerge = await mergeDiscovery(retry.result || '');
+            portalMerge = await mergeDiscovery(portalBlockSource(retry.result, retry.assistantTexts));
           }
           // Did the retry break the stall? webSearchCount is cumulative across both
           // runClaudeAgent calls on this job, so a non-zero total means the retry did
@@ -1224,7 +1226,7 @@ async function runAgent(jobId, mode, target) {
           const searches2 = (agentJobs.get(jobId) || {}).webSearchCount || 0;
           const stillNoSearch = scanDiscoveryStalled({ webSearchCount: searches2, added: portalMerge.added, rolesAdded: portalMerge.rolesAdded });
           const stillNoBlock = !stillNoSearch && scanDiscoveryNoBlock({
-            blockPresent: outputHasPortalBlock(retry.ok ? retry.result : res.result),
+            blockPresent: outputHasPortalBlock(retry.ok ? portalBlockSource(retry.result, retry.assistantTexts) : portalBlockSource(res.result, res.assistantTexts)),
             added: portalMerge.added,
             rolesAdded: portalMerge.rolesAdded,
           });
