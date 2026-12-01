@@ -11,7 +11,7 @@
 
 #define AppName "trajecktory"
 ; x-release-please-start-version
-#define AppVersion "5.34.0"
+#define AppVersion "5.34.1"
 ; x-release-please-end
 #define AppPublisher "trajecktory"
 

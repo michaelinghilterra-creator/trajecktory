@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.1](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.0...v5.34.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* Agent Scan reliability and per-tenant Workday rate limits ([#551](https://github.com/michaelinghilterra-creator/trajecktory/issues/551)) ([6aa2d4f](https://github.com/michaelinghilterra-creator/trajecktory/commit/6aa2d4fbf7d4ee3afc77c644132e21353c9242f4))
+
 ## [5.34.0](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.33.2...v5.34.0) (2026-11-27)
 
 
