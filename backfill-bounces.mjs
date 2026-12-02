@@ -46,7 +46,7 @@ import { readFileSync, writeFileSync, copyFileSync, existsSync, statSync } from 
 import { localToday, logWritesEnabled, writeTableText } from './lib/log-writes.mjs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { parseVerifyTag, setVerifyTag } from './lib/email-verify.mjs';
 import { mineNotesForBounce } from './lib/bounce-parse.mjs';
 import { contactIdFromOccurrenceKey, contactRowOccurrenceKey } from './lib/contact-row-key.mjs';

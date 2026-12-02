@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import { buildTitleFilter } from '../lib/scan-core.mjs';
 
 let passed = 0;

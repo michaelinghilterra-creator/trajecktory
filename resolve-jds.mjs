@@ -23,7 +23,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { parsePostingUrl, fetchJdText } from './lib/ats-jd.mjs';
 import { workdaySiteFromCareersUrl } from './liveness-core.mjs';
 import { updatePipelineRows } from './lib/pipeline.mjs';

@@ -53,7 +53,7 @@ const EXTRA_ALIASES = {
 let CANONICAL_STATUSES = FALLBACK_STATUSES;
 let ALIASES = { ...EXTRA_ALIASES };
 try {
-  const yaml = (await import('js-yaml')).default;
+  const yaml = (await import('./lib/yaml.mjs')).default;
   const states = withRetiredStates(yaml.load(readFileSync(STATES_FILE, 'utf-8')).states);
   CANONICAL_STATUSES = states.map(s => s.label.toLowerCase());
   for (const s of states) {

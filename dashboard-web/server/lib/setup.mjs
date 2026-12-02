@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
+import yaml from '../../../lib/yaml.mjs';
 import { ROOT_DIR } from '../config.mjs';
 
 const SETUP_ROOT = ROOT_DIR;

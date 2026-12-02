@@ -40,7 +40,7 @@
 import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync, unlinkSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { TRACKER_COLUMNS, parseTrackerLine, formatTrackerLine } from './lib/tracker.mjs';
 import { isSitelessWorkdayUrl, buildWorkdaySiteMap, repairWorkdayUrl } from './lib/workday-repair.mjs';
 import { localToday, logWritesEnabled, writeTableText } from './lib/log-writes.mjs';

@@ -19,7 +19,7 @@
 
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, copyFileSync } from 'fs';
 import { pathToFileURL } from 'url';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { buildTitleFilter, buildLocationFilter, normalizeUrl, scoreOffer } from './lib/scan-core.mjs';
 import { sanitizeCell } from './lib/sanitize-cell.mjs';
 import { coverageKey, updateCoverage } from './lib/scan-coverage.mjs';

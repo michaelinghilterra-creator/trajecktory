@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { coverageKey } from './lib/scan-coverage.mjs';
 import { normalizeCompany } from './lib/identity.mjs';
 import { localToday } from './lib/local-date.mjs';

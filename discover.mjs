@@ -24,7 +24,7 @@
  */
 
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'fs';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { buildCompanyIndex, addCompanyToIndex, findKnownCompany, buildPortalsEntry, indexableCompanies, slugToName, insertPortalsEntries } from './lib/portals.mjs';
 import { canonicalUrl } from './lib/identity.mjs';
 import { sanitizeCell } from './lib/sanitize-cell.mjs';

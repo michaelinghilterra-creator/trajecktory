@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, appendFileSync, readdirSync, mkdirSync, re
 import { join, basename, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { parseScore, shouldAutoDiscard, recommendsAgainst, AUTO_DISCARD_SCORE } from './lib/discard.mjs';
 import { parseTrackerLine, formatTrackerLine, TRACKER_HEADER, TRACKER_SEPARATOR } from './lib/tracker.mjs';
 import { withPassedReason, passedReasonOf, withRetiredStates } from './lib/passed.mjs';

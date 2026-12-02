@@ -162,7 +162,7 @@ try {
   // duplicate. That is exactly how `Bounced` came to be live in the data and
   // absent from every ladder, rendering as "Not Contacted". These checks fail
   // the build the moment a copy diverges instead of letting it rot silently.
-  const yaml = (await import('js-yaml')).default;
+  const yaml = (await import('../lib/yaml.mjs')).default;
   const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
   const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
   const doc = yaml.load(read('templates/states.yml'));

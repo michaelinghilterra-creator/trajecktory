@@ -11,7 +11,7 @@
  */
 
 import { existsSync, readFileSync } from 'fs';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { buildLocationDecision } from './lib/scan-core.mjs';
 import { parseAshby, parseGreenhouse, parseLever } from './scan.mjs';
 

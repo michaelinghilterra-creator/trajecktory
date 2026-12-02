@@ -770,6 +770,7 @@ for (const suite of [
   'tests/definitions.test.mjs',
   'tests/passed-alias.test.mjs',
   'tests/retired-labels.test.mjs',
+  'tests/yaml-wrapper.test.mjs',
   'tests/passed.test.mjs',
   'tests/passed-writers.test.mjs',
   'tests/passed-reason-shared.test.mjs',

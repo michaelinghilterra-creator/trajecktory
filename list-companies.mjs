@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { atsSlug, buildCompanyIndex, normalizeToken } from './lib/portals.mjs';
 
 const portals = yaml.load(readFileSync('portals.yml', 'utf8')) || {};

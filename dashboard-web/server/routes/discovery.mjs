@@ -9,7 +9,7 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
+import yaml from '../../../lib/yaml.mjs';
 import { DATA_DIR, ROOT_DIR } from '../config.mjs';
 import { pipelineInbox } from '../../../lib/pipeline.mjs';
 import { normalizeCompany } from '../../../lib/identity.mjs';

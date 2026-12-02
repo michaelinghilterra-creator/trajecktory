@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import * as defs from '../lib/definitions.mjs';
 import * as server from '../dashboard-web/server/lib/statuses.mjs';
 import { withRetiredStates } from '../lib/passed.mjs';
