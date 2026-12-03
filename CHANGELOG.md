@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.2](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.1...v5.34.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** move to js-yaml 5 and express-rate-limit 8, drop unused dotenv ([#554](https://github.com/michaelinghilterra-creator/trajecktory/issues/554)) ([d0fcbf3](https://github.com/michaelinghilterra-creator/trajecktory/commit/d0fcbf314d7ec435e1b62a51e461208fea3698f2))
+
 ## [5.34.1](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.0...v5.34.1) (2026-12-01)
 
 
