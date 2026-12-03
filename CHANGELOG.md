@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.3](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.2...v5.34.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump playwright to 1.65 ([#556](https://github.com/michaelinghilterra-creator/trajecktory/issues/556)) ([137cc1a](https://github.com/michaelinghilterra-creator/trajecktory/commit/137cc1a71b117419605edbe3862b362ba413f786))
+
 ## [5.34.2](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.1...v5.34.2) (2026-12-03)
 
 
