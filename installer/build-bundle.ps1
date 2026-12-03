@@ -243,13 +243,14 @@ $RepoUrl   = "https://github.com/michaelinghilterra-creator/trajecktory.git"
   # — the self-update repo (and its authenticated remote) lives there.
   & attrib -h (Join-Path $PayloadApp '.git')
   # Heavy-runtime generation marker; update-system.mjs refuses code updates that
-  # need a newer bundle than this. Generation 3 = Node 24.21.x, the floor the
-  # event store requires; generation 2 = Node 24.18.0; generation 1 = Node 20.x.
-  # MIN_BUNDLE_VERSION is 3, so generation 1 and 2 installs receive
+  # need a newer bundle than this. Generation 4 = Playwright 1.65 Chromium on
+  # Node 24.21.x; generation 3 = Node 24.21.x, the floor the event store requires;
+  # generation 2 = Node 24.18.0; generation 1 = Node 20.x.
+  # MIN_BUNDLE_VERSION is 4, so generation 1 to 3 installs receive
   # BUNDLE_UPDATE_REQUIRED and must run the latest installer. Bump the generation
   # when shipping a new .exe with new Node or Chromium major versions, or any Node
   # version the code floor requires.
-  Set-Content -Path (Join-Path $PayloadApp '.bundle-version') -Value '3' -NoNewline
+  Set-Content -Path (Join-Path $PayloadApp '.bundle-version') -Value '4' -NoNewline
   Write-Host "Self-update repo ready (tokenless public origin, baseline committed at v$bundleVer)."
 
 # ── 6.6 interview-prep layout QA: no stray FLAT cheat sheets may ship ─────────
