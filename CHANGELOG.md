@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.4](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.3...v5.34.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **installer:** require bundle generation 4 for the Playwright 1.65 Chromium ([#558](https://github.com/michaelinghilterra-creator/trajecktory/issues/558)) ([2215dc3](https://github.com/michaelinghilterra-creator/trajecktory/commit/2215dc3a23d2b4378cea26744d0bd4839e663459))
+
 ## [5.34.3](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.2...v5.34.3) (2026-12-03)
 
 
