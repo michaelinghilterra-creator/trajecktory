@@ -186,12 +186,25 @@ Write-Host "npm ci (dashboard-web, incl. dev for esbuild build.mjs) ..."
 # ── 5. Bundle Claude Code into the portable Node (eval/scan run on it) ─────────
 # Installs claude + claude.cmd under payload\node so it is on PATH at runtime.
 # The user authenticates it once with `claude login` (their own Pro account).
-Write-Host "Installing Claude Code into the bundled Node ..."
+#
+# Pinned, like Node and Git above. Unpinned, every build took whatever npm called
+# latest that day, so two builds of the same tag could differ in size and
+# behavior. To bump: set the version, rebuild, and check the version line the
+# build prints. The pin fixes what a fresh install starts with; Claude Code may
+# still update itself on the user's machine afterwards.
+$ClaudeCodeVersion = '2.1.335'
+Write-Host "Installing Claude Code $ClaudeCodeVersion into the bundled Node ..."
 $env:NPM_CONFIG_PREFIX = $PayloadNode
-& $NpmCmd install -g '@anthropic-ai/claude-code'
+& $NpmCmd install -g "@anthropic-ai/claude-code@$ClaudeCodeVersion"
 Remove-Item Env:\NPM_CONFIG_PREFIX
-if (-not (Test-Path (Join-Path $PayloadNode 'claude.cmd'))) {
-  Write-Warning "claude.cmd not found in $PayloadNode — verify the global prefix install layout."
+$ClaudeCmd = Join-Path $PayloadNode 'claude.cmd'
+if (-not (Test-Path $ClaudeCmd)) {
+  throw "claude.cmd not found in $PayloadNode after installing Claude Code $ClaudeCodeVersion. Verify the global prefix install layout."
+}
+$ClaudeVerLine = (& $ClaudeCmd --version 2>&1 | Out-String).Trim()
+Write-Host "  bundled Claude Code reports: $ClaudeVerLine"
+if ($ClaudeVerLine -notmatch "^$([regex]::Escape($ClaudeCodeVersion))\b") {
+  throw "Refusing to build: bundled Claude Code reports '$ClaudeVerLine', expected $ClaudeCodeVersion."
 }
 
 # ── 6. Bundle Playwright Chromium INSIDE the payload (offline) ────────────────
