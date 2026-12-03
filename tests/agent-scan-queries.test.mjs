@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import {
   AGENT_SCAN_CURSOR_FILE,
   agentScanQueryInstruction,

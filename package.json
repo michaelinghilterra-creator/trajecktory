@@ -40,15 +40,14 @@
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
-    "dotenv": "^17.4.2",
-    "express-rate-limit": "^7.5.0",
-    "js-yaml": "^4.3.0",
+    "express-rate-limit": "^8.7.5",
+    "js-yaml": "^5.5.0",
     "playwright": "^1.62.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.6.0",
-    "globals": "^17.7.0"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   },
   "overrides": {
     "brace-expansion": "^5.0.9",

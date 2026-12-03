@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import { fileURLToPath } from 'node:url';
 import { deriveReportScore } from '../compute-scores.mjs';
 import { deriveScore, DEFAULT_WEIGHTS, SCORE_DIMENSIONS } from '../lib/score.mjs';

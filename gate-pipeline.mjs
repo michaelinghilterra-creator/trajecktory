@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { launchSandboxedChromium } from './lib/sandboxed-chromium.mjs';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { classifyLiveness, parseWorkdayUrl, checkWorkdayLiveness, workdaySiteFromCareersUrl, livenessDiscardEnabled } from './liveness-core.mjs';
 import { isSafeLivenessUrl } from './lib/safe-url.mjs';
 import { buildDecidedIndex, findDecided, buildActiveRoleIndex, findActiveRepost, sourceUrlFromSnapshot, normalizeCompany } from './lib/identity.mjs';

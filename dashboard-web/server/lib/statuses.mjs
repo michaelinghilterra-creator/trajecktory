@@ -7,7 +7,7 @@
 // FUNNEL_ORDER, isInterviewStage, reachedStage, appReached).
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
+import yaml from '../../../lib/yaml.mjs';
 import { ROOT_DIR } from '../config.mjs';
 import { isPostingClosed, withRetiredStates } from '../../../lib/passed.mjs';
 

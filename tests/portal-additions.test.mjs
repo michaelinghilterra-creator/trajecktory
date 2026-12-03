@@ -18,7 +18,7 @@
 import { mkdtempSync, writeFileSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import { makeSandbox } from './helpers/sandbox.mjs';
 import {
   outputHasPortalBlock, portalBlockSource, parsePortalAdditions, sanitizeCompanyName, verifyBoardLive, mergePortalAdditions,

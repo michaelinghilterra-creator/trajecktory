@@ -2,7 +2,7 @@ import { localToday } from './lib/local-date.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import yaml from 'js-yaml';
+import yaml from './lib/yaml.mjs';
 import { normalizeCompany } from './lib/identity.mjs';
 import {
   atsSlug,

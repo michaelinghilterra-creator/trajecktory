@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import { RETIRED_STATES, withRetiredStates, reasonForOldStatus } from '../lib/passed.mjs';
 import * as server from '../dashboard-web/server/lib/statuses.mjs';
 import * as defs from '../lib/definitions.mjs';

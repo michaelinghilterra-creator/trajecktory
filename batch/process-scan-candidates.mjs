@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import yaml from 'js-yaml';
+import yaml from '../lib/yaml.mjs';
 import { canonicalUrl, normalizeCompany, sameRole } from '../lib/identity.mjs';
 import { parseTracker } from '../lib/tracker.mjs';
 import { buildTitleFilter } from '../lib/scan-core.mjs';

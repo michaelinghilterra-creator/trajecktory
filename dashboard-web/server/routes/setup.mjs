@@ -575,7 +575,7 @@ router.post('/api/setup/preview-matches', async (req, res) => {
   try {
     const [{ buildTitleFilter, buildLocationFilter }, yaml] = await Promise.all([
       import('../../../lib/scan-core.mjs'),
-      import('js-yaml'),
+      import('../../../lib/yaml.mjs'),
     ]);
     const portalsPath = path.join(SETUP_ROOT, 'portals.yml');
     if (!fs.existsSync(portalsPath)) {
