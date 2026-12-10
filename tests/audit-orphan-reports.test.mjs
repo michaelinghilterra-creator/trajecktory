@@ -84,6 +84,30 @@ try {
   // the report, so it cannot be its retry. Still lost.
   rpt(9313, 'Jay', 'Director, Kite Safety', 'local:Open Roles/Jay.md');
   rpt(9314, 'Jay', 'Director, Kite Safety', 'https://jobs.example.com/jay/14');
+  // 9315 to 9319: the merge's drop ledger, data/merge-drops.tsv.
+  // 9315 — a re-eval of Acme's posting under a different URL, dropped by the
+  // merge in favor of live row 9301 and logged. A decision, not a loss.
+  rpt(9315, 'Acme', 'Director, Glassblowing Standards', 'https://jobs.example.com/acme/15');
+  // 9316 — the ledger carries its number, but for a different company (numbers
+  // were reused). The entry is someone else's, so 9316 stays lost.
+  rpt(9316, 'Kestrel', 'Head of Lantern Repair', 'https://jobs.example.com/kestrel/16');
+  // 9317 — logged as dropped in favor of a row that no longer exists anywhere.
+  // Nothing represents the posting now, so it is lost again.
+  rpt(9317, 'Lapwing', 'Director, Bell Tuning', 'https://jobs.example.com/lapwing/17');
+  // 9318 — dropped in favor of 9302, which was later archived. Still a decision.
+  rpt(9318, 'Borealis', 'Head of Herbarium Curation', 'https://jobs.example.com/borealis/18');
+  // 9319 — appears only in a gate-pipeline row, whose column order differs
+  // (date, reason, prior_num, ...). That row must not be read as a merge drop.
+  rpt(9319, 'Quennox Ratchet Works', 'Director, Sundial Audits', 'https://jobs.example.com/quennox/19');
+  writeFileSync(join(sb, 'data/merge-drops.tsv'), [
+    'date\treason\tprior_num\tprior_status\tcompany\trole\turl',
+    '2026-07-01\trepost\t9319\tApplied\tQuennox Ratchet Works\tDirector, Sundial Audits\thttps://jobs.example.com/quennox/19',
+    '2026-07-01\t9315\t9301\tAcme\tDirector, Glassblowing Standards\tlower score than existing (3 <= 4)\t1.tsv',
+    '2026-07-01\t9316\t9301\tNotKestrel\tSome Other Role\tlower score than existing (3 <= 4)\t2.tsv',
+    '2026-07-01\t9317\t9399\tLapwing\tDirector, Bell Tuning\tlower score than existing (3 <= 4)\t3.tsv',
+    '2026-07-01\t9318\t9302\tBorealis\tHead of Herbarium Curation\tconsolidated (existing #9302)\t4.tsv',
+    '',
+  ].join('\n'));
   // A non-numbered file in reports/ must be ignored entirely, not counted.
   writeFileSync(join(sb, 'reports', 'README.md'), '# not an evaluation\n');
 
@@ -127,20 +151,29 @@ try {
   const lostNums = r.lost.map(l => l.num).sort();
 
   console.log('\n1. Bucketing');
-  check(r.counts.reports === 14, `only numbered reports counted, README ignored: got ${r.counts.reports}`);
+  check(r.counts.reports === 19,`only numbered reports counted, README ignored: got ${r.counts.reports}`);
   check(r.counts.onTracker === 4, `report with a live row is not an orphan: got ${r.counts.onTracker}`);
   check(r.counts.archived === 1, `deliberately archived report is not a loss: got ${r.counts.archived}`);
   check(r.counts.duplicateOfLive === 2, `second report for a live posting, and a failed first attempt, are not losses: got ${r.counts.duplicateOfLive}`);
 
   console.log('\n2. Real losses');
-  check(r.counts.lost === 7, `exactly the distinct postings with no row: got ${r.counts.lost}`);
-  check(JSON.stringify(lostNums) === JSON.stringify([9304, 9305, 9306, 9307, 9310, 9312, 9313]), `the right ones: got ${JSON.stringify(lostNums)}`);
+  check(r.counts.lost === 10, `exactly the distinct postings with no row: got ${r.counts.lost}`);
+  check(JSON.stringify(lostNums) === JSON.stringify([9304, 9305, 9306, 9307, 9310, 9312, 9313, 9316, 9317, 9319]), `the right ones: got ${JSON.stringify(lostNums)}`);
   check(!lostNums.includes(9302), 'an archived report is NEVER reported as lost');
   check(!lostNums.includes(9303), 'a duplicate of a live posting is NEVER reported as lost');
   check(!lostNums.includes(9308), 'a failed first attempt retried under a real URL is NEVER reported as lost');
   check(lostNums.includes(9310), 'a differing real URL vetoes the company and role match');
   check(lostNums.includes(9312), 'a local: orphan with no live row for its company is still lost');
   check(lostNums.includes(9313), 'a live row older than the orphan cannot be its retry');
+
+  console.log('\n2b. Logged merge drops');
+  const droppedNums = r.droppedByMerge.map(d => d.num).sort();
+  check(r.counts.droppedByMerge === 2, `logged merge drops are not losses: got ${r.counts.droppedByMerge}`);
+  check(JSON.stringify(droppedNums) === JSON.stringify([9315, 9318]), `the right ones: got ${JSON.stringify(droppedNums)}`);
+  check(r.droppedByMerge.find(d => d.num === 9315)?.keptNum === 9301, 'names the row the merge kept');
+  check(lostNums.includes(9316), 'a ledger entry for a different company does NOT excuse a report');
+  check(lostNums.includes(9317), 'a drop whose kept row is gone is lost again');
+  check(lostNums.includes(9319), 'a gate-pipeline ledger row is never read as a merge drop');
 
   console.log('\n3. Recoverability');
   check(r.counts.recoverable === 2, `only losses with a confidently-matched TSV: got ${r.counts.recoverable}`);

@@ -44,7 +44,7 @@ export function auditOrphanReports(rootDir) {
   const REPORTS_DIR = join(rootDir, 'reports');
   const APPS = join(rootDir, 'data/applications.md');
   const MERGED_DIR = join(rootDir, 'batch/tracker-additions/merged');
-  const empty = { counts: { reports: 0, onTracker: 0, archived: 0, duplicateOfLive: 0, lost: 0, recoverable: 0 }, live: [], archived: [], duplicate: [], lost: [] };
+  const empty = { counts: { reports: 0, onTracker: 0, archived: 0, duplicateOfLive: 0, droppedByMerge: 0, lost: 0, recoverable: 0 }, live: [], archived: [], duplicate: [], droppedByMerge: [], lost: [] };
   if (!existsSync(REPORTS_DIR) || !existsSync(APPS)) return empty;
 
   // ── What the tracker currently knows ───────────────────────────────────────
@@ -81,6 +81,35 @@ export function auditOrphanReports(rootDir) {
         const row = parseTrackerLine(line);
         if (row && !archivedNums.has(row.num)) archivedNums.set(row.num, f);
       }
+    }
+  }
+
+  // ── What the merge dropped on purpose, and logged ──────────────────────────
+  // merge-tracker.mjs keeps one row per posting: a re-evaluation that scores no
+  // better than the row already there is dropped, its TSV goes to dropped/, and
+  // the call is appended to data/merge-drops.tsv. That is a decision with a
+  // trace, not a loss. Without this, every repost evaluated a second time under
+  // a new URL (a LinkedIn copy of an ADP posting, say) failed the health check.
+  //
+  // The ledger has two writers with different column orders. gate-pipeline.mjs
+  // logs pre-evaluation suppressions (date, reason, prior_num, ...), which have
+  // no report of their own. merge-tracker.mjs logs
+  // (date, droppedNum, keptNum, company, role, reason, file). Only rows whose
+  // second and third columns are both numbers are merge drops.
+  //
+  // Matching on the number alone is unsafe for the same reason as the TSV
+  // lookup below (numbers were reused), so the company must agree too. And the
+  // kept row must still exist, live or archived: if it is gone as well, nothing
+  // represents the posting and the report is a real loss again.
+  const mergeDrops = new Map();
+  const DROPS_LOG = join(rootDir, 'data/merge-drops.tsv');
+  if (existsSync(DROPS_LOG)) {
+    for (const line of readFileSync(DROPS_LOG, 'utf-8').split('\n')) {
+      const cols = line.split('\t');
+      if (!/^\d+$/.test(cols[1] || '') || !/^\d+$/.test(cols[2] || '')) continue;
+      const n = Number(cols[1]);
+      if (!mergeDrops.has(n)) mergeDrops.set(n, []);
+      mergeDrops.get(n).push({ keptNum: Number(cols[2]), company: cols[3] || '', reason: cols[5] || '' });
     }
   }
 
@@ -135,7 +164,7 @@ export function auditOrphanReports(rootDir) {
     } catch { return { company: null, role: null, date: null }; }
   };
 
-  const live = [], archived = [], duplicate = [], lost = [];
+  const live = [], archived = [], duplicate = [], droppedByMerge = [], lost = [];
   for (const file of readdirSync(REPORTS_DIR).filter(f => f.endsWith('.md')).sort()) {
     const m = file.match(/^(\d+)-/);
     if (!m) continue;                     // not a numbered evaluation report
@@ -155,6 +184,11 @@ export function auditOrphanReports(rootDir) {
     }
 
     const m2 = meta(file);
+
+    const drop = (mergeDrops.get(num) || []).find(d =>
+      companyAgrees(d.company, m2.company || '')
+      && (claimedNums.has(d.keptNum) || archivedNums.has(d.keptNum)));
+    if (drop) { droppedByMerge.push({ num, file, keptNum: drop.keptNum, reason: drop.reason }); continue; }
 
     // A self-sourced evaluation whose batch attempt failed leaves a report whose
     // URL is a `local:` file path, so it has no web identity to match on. The
@@ -177,14 +211,15 @@ export function auditOrphanReports(rootDir) {
 
   return {
     counts: {
-      reports: live.length + archived.length + duplicate.length + lost.length,
+      reports: live.length + archived.length + duplicate.length + droppedByMerge.length + lost.length,
       onTracker: live.length,
       archived: archived.length,
       duplicateOfLive: duplicate.length,
+      droppedByMerge: droppedByMerge.length,
       lost: lost.length,
       recoverable: lost.filter(l => l.tsv).length,
     },
-    live, archived, duplicate, lost,
+    live, archived, duplicate, droppedByMerge, lost,
   };
 }
 
@@ -218,6 +253,7 @@ if (isMain) {
     say(`   on the tracker         : ${counts.onTracker}`);
     say(`   deliberately archived  : ${counts.archived}   (a decision you made, not a loss)`);
     say(`   duplicate of a live row: ${counts.duplicateOfLive}   (same posting, second report file)`);
+    say(`   dropped by merge       : ${counts.droppedByMerge}   (kept the better row, logged in data/merge-drops.tsv)`);
     say(`   NO ROW AND NOT ARCHIVED: ${counts.lost}`);
   }
 
