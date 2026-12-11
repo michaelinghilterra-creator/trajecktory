@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.34.5](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.4...v5.34.5) (2026-12-11)
+
+
+### Bug Fixes
+
+* **audit:** count logged merge drops as decisions, not lost evaluations ([d1a01bf](https://github.com/michaelinghilterra-creator/trajecktory/commit/d1a01bf092707d72205327062241a5905a13ae17))
+* **followups:** keep drafted rows on screen and add a held list ([d1a01bf](https://github.com/michaelinghilterra-creator/trajecktory/commit/d1a01bf092707d72205327062241a5905a13ae17))
+
 ## [5.34.4](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.3...v5.34.4) (2026-12-03)
 
 
