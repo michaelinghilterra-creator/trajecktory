@@ -725,7 +725,7 @@ router.post('/api/tt-reconcile/bulk-add', async (req, res) => {
     }
     // A person already on file is reused, never re-added: same LinkedIn profile, or
     // the same name at a compatible company label (lib/contact-match.mjs). The old
-    // exact-company key let "Acme" and "Acme Commerce" file one person
+    // exact-company key let "Zorblax" and "Zorblax Widgetry" file one person
     // twice, and the twin then re-queued a contact whose invite was already pending.
     const matched = [];
     const toWrite = [];
