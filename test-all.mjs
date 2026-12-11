@@ -634,6 +634,7 @@ for (const suite of [
   'tests/followups-snooze.test.mjs',
   'tests/followups-stale-mute.test.mjs',
   'tests/followup-card.test.mjs',
+  'tests/followup-queue-held.test.mjs',
   'tests/outreach-policy.test.mjs',
   'tests/check-outreach.test.mjs',
   'tests/sent-invites-reconcile.test.mjs',

@@ -183,6 +183,22 @@ function contactBase(c) {
   return `/api/target-talent/${c.id}`;
 }
 
+function queueRowKey(c) { return `${c.source}:${c.id}`; }
+
+// Splits queue rows into the main list and the held list. A row is held when
+// isHiddenRow(c) is true, unless its key is pinned (the card has a written
+// draft), in which case it stays in the main list. Input order is preserved.
+function splitQueueRows(rows, pinnedKeys, isHiddenRow) {
+  const shown = [];
+  const held = [];
+  const pins = pinnedKeys || new Set();
+  rows.forEach(c => {
+    if (isHiddenRow(c) && !pins.has(queueRowKey(c))) held.push(c);
+    else shown.push(c);
+  });
+  return { shown, held };
+}
+
 function isAlreadyInvited(c) {
   // Being CONNECTED is proof on its own: you cannot become a first-degree
   // connection without an invite having gone out and been accepted. Without this,
@@ -226,7 +242,7 @@ function DraftBlockBanner({ block }) {
   </div>;
 }
 
-function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmailRemaining, onInmailSent, onOpenContact }) {
+function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmailRemaining, onInmailSent, onOpenContact, onDraftState }) {
   const [note, setNote] = useStateCq(null);
   const [liLoading, setLiLoading] = useStateCq(false);
   const [liSending, setLiSending] = useStateCq(false);
@@ -259,6 +275,14 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
   const [emDone, setEmDone] = useStateCq(!!c.emailDone || !channels.email);
   const linkedinDone = invitePending || liDone;
   const done = (channels.linkedin || channels.email) && linkedinDone && emDone;
+  const hasDraft = !!(draft || note);
+  useEffectCq(() => {
+    onDraftState && onDraftState(queueRowKey(c), hasDraft);
+  }, [hasDraft]);
+  useEffectCq(() => {
+    const key = queueRowKey(c);
+    return () => { onDraftState && onDraftState(key, false); };
+  }, []);
   useEffectCq(() => () => {
     liImproveAbortRef.current?.abort();
     emImproveAbortRef.current?.abort();
@@ -776,6 +800,18 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
         </div>
       </div>
 
+      {Array.isArray(c.blocks) && c.blocks.length > 0 && (
+        <div className="card" style={{ borderColor: 'var(--yellow)', padding: 10, marginTop: 10, fontSize: 12 }}>
+          <div><strong>Held for now:</strong></div>
+          {c.blocks.map((b, i) => <div key={`${b.rule || 'block'}:${i}`}>{b.reason}</div>)}
+          <div className="dim" style={{ marginTop: 5 }}>
+            {hasDraft
+              ? 'Your draft stays on screen. You can still send this one today.'
+              : `It comes back on its own${c.nextEligible ? ` on ${c.nextEligible}` : ''}. You can still draft and send it now.`}
+          </div>
+        </div>
+      )}
+
       {/* Two fixed lanes: LinkedIn always left, email always right, whether or not
           the other channel exists. These were flex: 1 1 300px, so a single-channel
           card stretched its one section across the full width and its internal
@@ -1157,6 +1193,8 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   const [err, setErr] = useStateCq(null);
   const [channel, setChannel] = useStateCq('all');
   const [book, setBook] = useStateCq('all');   // contact type: referral / ta / influencer
+  const [pinned, setPinned] = useStateCq(() => new Set());
+  const [showHeld, setShowHeld] = useStateCq(false);
   const [inmail, setInmail] = useStateCq(null);
   const [setBox, setSetBox] = useStateCq(false);
   const [setVal, setSetVal] = useStateCq('');
@@ -1172,6 +1210,13 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   // localStorage meant clearing site data left contacts muted with nothing that
   // knew about them, which is the no-undo trap the control exists to avoid.
   const [, setMutedContacts] = useStateCq([]);
+  const setRowDraft = (key, has) => setPinned(prev => {
+    if (prev.has(key) === !!has) return prev;
+    const next = new Set(prev);
+    if (has) next.add(key);
+    else next.delete(key);
+    return next;
+  });
   const loadMuted = () => fetch('/api/followups/muted?sources=ta,referral,influencer').then(r => r.json())
     .then(d => setMutedContacts(Array.isArray(d.muted) ? d.muted : []))
     .catch(() => { /* the list is a convenience; never break the queue over it */ });
@@ -1296,7 +1341,8 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   // reached out at their company today (touchedToday), or already sent to this exact
   // person today (selfSentToday). Hiding them prevents accidentally over-contacting a
   // company in one day. The signal is date-derived, so they reappear tomorrow on their
-  // own and persist until actioned. "Show anyway" overrides for the current day.
+  // own and persist until actioned. Hidden rows move to the "Held for now" list,
+  // while a row with a written draft stays in the main list.
   // The server (data.contactFollowups) is authoritative for both holds and sets them
   // as flags: heldDaily = the per-company daily cap (at most a few DIFFERENT contacts
   // per company per day, the rest held for a later day), inmailBlocked = a LinkedIn
@@ -1319,7 +1365,8 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   const isHeld = (c) => isHeldDaily(c) || isInmailBlocked(c);
   // Cold-outreach cap reached with no reply (server sets c.capped). Unlike the
   // daily / InMail holds, resting does not clear on its own; it lifts when the
-  // contact replies. Hidden by default, revealed and overridable via Show anyway.
+  // contact replies. Hidden rows move to the "Held for now" list, while a row with
+  // a written draft stays in the main list.
   const isCapped = (c) => !!c.capped;
   // Actionable == the server found no active block (blocks.length === 0), the same
   // definition the nav badge counts. Anything with a block is something you cannot
@@ -1330,7 +1377,7 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   // held/capped estimates there rather than showing everything.
   const isBlocked = (c) => Array.isArray(c.blocks) && c.blocks.length > 0;
   const isHiddenRow = (c) => isHeld(c) || isCapped(c) || isBlocked(c);
-  const base = queue.filter(c => !isHiddenRow(c));
+  const { shown: base, held: heldAll } = splitQueueRows(queue, pinned, isHiddenRow);
   const counts = {
     all: base.length,
     linkedin: base.filter(c => c.channel === 'linkedin').length,
@@ -1365,6 +1412,9 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
     { id: 'influencer', label: 'Influencer' },
   ];
   const rows = book === 'all' ? bookBase : bookBase.filter(c => c.source === book);
+  const heldChannelBase = channel === 'all' ? heldAll : heldAll.filter(c => c.channel === channel);
+  const heldRows = book === 'all' ? heldChannelBase : heldChannelBase.filter(c => c.source === book);
+  const renderCard = (c) => <FollowupCard key={queueRowKey(c)} c={c} toast={toast} onDone={dropRow} onChannelDone={onChannelDone} onSnooze={snoozeContact} onMute={muteContact} inmailRemaining={inmail ? inmail.remaining : undefined} onInmailSent={spendInmail} onOpenContact={setDrawer} onDraftState={setRowDraft} />;
 
   return (
     <div style={{ padding: 24, maxWidth: "none", marginLeft: 0, marginRight: 0 }}>
@@ -1456,15 +1506,30 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
           </div>
         )}
       </div>
-      {rows.length === 0
-        ? <div className="card dim">
-            {queue.length === 0
-              ? 'Your follow-up queue is clear. Contacts appear here once you apply to a company where you have someone to reach.'
-              : base.length === 0
-                ? 'Nothing to send right now: the remaining contacts are held (you already reached out at their company today, or you are out of InMail credits). They return automatically.'
-                : `No ${channel} contacts in the queue right now.`}
-          </div>
-        : rows.map(c => <FollowupCard key={`${c.source}:${c.id}`} c={c} toast={toast} onDone={dropRow} onChannelDone={onChannelDone} onSnooze={snoozeContact} onMute={muteContact} inmailRemaining={inmail ? inmail.remaining : undefined} onInmailSent={spendInmail} onOpenContact={setDrawer} />)}
+      {/* ONE flat keyed array: main cards, the empty state, the held toggle and the
+          held cards. A held card that gains a draft moves into the main part; as a
+          sibling in the same array React only reorders it, so its draft survives.
+          Separate .map() arrays would remount it and lose the draft. */}
+      <div>
+        {[
+          ...(rows.length === 0
+            ? [<div key="empty-state" className="card dim">
+                {queue.length === 0
+                  ? 'Your follow-up queue is clear. Contacts appear here once you apply to a company where you have someone to reach.'
+                  : base.length === 0
+                    ? 'Nothing to send right now: the remaining contacts are held (you already reached out at their company today, or you are out of InMail credits). They return automatically.'
+                    : `No ${channel} contacts in the queue right now.`}
+              </div>]
+            : rows.map(renderCard)),
+          ...(heldRows.length > 0 ? [
+            <div key="held-toggle" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 12, marginBottom: showHeld ? 12 : 0 }}>
+              <button className="btn ghost sm" onClick={() => setShowHeld(v => !v)}>Held for now ({heldRows.length}) {showHeld ? '▾' : '▸'}</button>
+              <span className="dim" style={{ fontSize: 12 }}>Guardrails hold these for now, for example a colleague at the same company got a message today. They come back on their own.</span>
+            </div>,
+          ] : []),
+          ...(showHeld ? heldRows.map(renderCard) : []),
+        ]}
+      </div>
 
       {/* Contact drawer, popped in place from a row's name. Referral and TA rows
           open their own by-id drawers (each fetches its own detail, so an id from
