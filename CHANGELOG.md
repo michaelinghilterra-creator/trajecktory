@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.6](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.5...v5.34.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* do not retry an eval batch after an expired or missing Claude login ([#564](https://github.com/michaelinghilterra-creator/trajecktory/issues/564)) ([ba4b06b](https://github.com/michaelinghilterra-creator/trajecktory/commit/ba4b06b65a915b2325a33349d16d314d01b6f784))
+
 ## [5.34.5](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.4...v5.34.5) (2026-12-11)
 
 
