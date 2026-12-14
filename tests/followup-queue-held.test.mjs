@@ -30,11 +30,14 @@ function functionSource(name) {
 
 const context = {};
 vm.createContext(context);
-vm.runInContext(`${functionSource('queueRowKey')}\n${functionSource('splitQueueRows')}\nthis.result = { queueRowKey, splitQueueRows };`, context);
-const { queueRowKey, splitQueueRows } = context.result;
+vm.runInContext(`${functionSource('queueRowKey')}\n${functionSource('contactedToday')}\n${functionSource('splitQueueRows')}\nthis.result = { queueRowKey, contactedToday, splitQueueRows };`, context);
+const { queueRowKey, contactedToday, splitQueueRows } = context.result;
 const isHiddenRow = row => !!row.blocked;
 
 check(queueRowKey({ source: 'ta', id: 7 }) === 'ta:7', 'queue row keys combine source and id');
+check(contactedToday({ companyOutreach: { selfSentToday: { channel: 'LinkedIn' } } }), 'a person messaged today is detected');
+check(!contactedToday({}), 'a row without company outreach was not messaged today');
+check(!contactedToday({ companyOutreach: {} }), 'company outreach without a sent message is not contacted today');
 
 const basic = [
   { source: 'ta', id: 1, blocked: false },
@@ -46,6 +49,15 @@ check(basicSplit.held.length === 1 && basicSplit.held[0].id === 2, 'blocked rows
 
 const pinnedBlocked = splitQueueRows(basic, new Set(['ta:2']), isHiddenRow);
 check(pinnedBlocked.shown.some(row => row.id === 2) && !pinnedBlocked.held.some(row => row.id === 2), 'a pinned blocked row stays in shown');
+
+const contactedAndPinnedRow = {
+  source: 'referral',
+  id: 900001,
+  blocked: true,
+  companyOutreach: { selfSentToday: { channel: 'LinkedIn' } },
+};
+const contactedAndPinned = splitQueueRows([contactedAndPinnedRow], new Set(['referral:900001']), isHiddenRow);
+check(contactedAndPinned.held[0] === contactedAndPinnedRow && contactedAndPinned.shown.length === 0, 'a pinned row messaged today goes to held');
 
 const pinnedUnblocked = splitQueueRows(basic, new Set(['ta:1']), isHiddenRow);
 check(pinnedUnblocked.shown.filter(row => row.id === 1).length === 1 && !pinnedUnblocked.held.some(row => row.id === 1), 'a pinned unblocked row appears once in shown');
@@ -68,6 +80,7 @@ check(/function FollowupCard\s*\(\{[^}]*\bonDraftState\b/.test(source), 'Followu
 check(source.includes('onDraftState={setRowDraft}'), 'FollowupQueueTab passes its draft state callback');
 check(source.includes('Held for now ('), 'the held list toggle is present');
 check(!source.includes('Show anyway'), 'the stale Show anyway phrase is absent');
+check(source.includes('const hasDraft = !!((note && !linkedinDone) || (draft && !emDone));'), 'draft pinning counts only open channels');
 // Main and held cards must be siblings in one array: separate .map() calls would
 // remount a held card that gains a draft, losing the draft.
 check(source.includes('...(rows.length === 0') && source.includes('...(showHeld ? heldRows.map(renderCard) : [])'), 'main and held cards share one keyed array');
