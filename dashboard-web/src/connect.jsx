@@ -185,15 +185,22 @@ function contactBase(c) {
 
 function queueRowKey(c) { return `${c.source}:${c.id}`; }
 
+// True when this person was already messaged today on any channel. The server sets
+// companyOutreach.selfSentToday (an object naming the channel) after a send is logged.
+function contactedToday(c) {
+  return !!(c && c.companyOutreach && c.companyOutreach.selfSentToday);
+}
+
 // Splits queue rows into the main list and the held list. A row is held when
 // isHiddenRow(c) is true, unless its key is pinned (the card has a written
-// draft), in which case it stays in the main list. Input order is preserved.
+// draft), in which case it stays in the main list unless the person was already
+// contacted today. Input order is preserved.
 function splitQueueRows(rows, pinnedKeys, isHiddenRow) {
   const shown = [];
   const held = [];
   const pins = pinnedKeys || new Set();
   rows.forEach(c => {
-    if (isHiddenRow(c) && !pins.has(queueRowKey(c))) held.push(c);
+    if (isHiddenRow(c) && (contactedToday(c) || !pins.has(queueRowKey(c)))) held.push(c);
     else shown.push(c);
   });
   return { shown, held };
@@ -275,7 +282,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
   const [emDone, setEmDone] = useStateCq(!!c.emailDone || !channels.email);
   const linkedinDone = invitePending || liDone;
   const done = (channels.linkedin || channels.email) && linkedinDone && emDone;
-  const hasDraft = !!(draft || note);
+  const hasDraft = !!((note && !linkedinDone) || (draft && !emDone));
   useEffectCq(() => {
     onDraftState && onDraftState(queueRowKey(c), hasDraft);
   }, [hasDraft]);
@@ -805,9 +812,11 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
           <div><strong>Held for now:</strong></div>
           {c.blocks.map((b, i) => <div key={`${b.rule || 'block'}:${i}`}>{b.reason}</div>)}
           <div className="dim" style={{ marginTop: 5 }}>
-            {hasDraft
-              ? 'Your draft stays on screen. You can still send this one today.'
-              : `It comes back on its own${c.nextEligible ? ` on ${c.nextEligible}` : ''}. You can still draft and send it now.`}
+            {contactedToday(c)
+              ? `You already reached this person today. They come back${c.nextEligible ? ` on ${c.nextEligible}` : ' tomorrow'}.`
+              : hasDraft
+                ? 'Your draft stays on screen. You can still send this one today.'
+                : `It comes back on its own${c.nextEligible ? ` on ${c.nextEligible}` : ''}. You can still draft and send it now.`}
           </div>
         </div>
       )}
