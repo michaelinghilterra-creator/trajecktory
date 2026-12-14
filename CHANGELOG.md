@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.34.7](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.6...v5.34.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* hide contacted-today people from the follow-up queue ([#566](https://github.com/michaelinghilterra-creator/trajecktory/issues/566)) ([c7c79ed](https://github.com/michaelinghilterra-creator/trajecktory/commit/c7c79ed37ef0ade20b1dbba52d0410e039cdc41f))
+
 ## [5.34.6](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.5...v5.34.6) (2026-12-14)
 
 
