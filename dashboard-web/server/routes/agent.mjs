@@ -294,7 +294,7 @@ function batchRetryable(jobId, res) {
   if (job.needsTrust) return false;                                   // trust is deterministic
   const e = String((res && res.error) || '').toLowerCase();
   if (/not found|not recognized|command not found|on your path/.test(e)) return false;  // CLI missing
-  if (/credit|billing|payment|insufficient|quota exceeded|invalid api key|authentication/.test(e)) return false; // hard account error
+  if (/credit|billing|payment|insufficient|quota exceeded|invalid api key|authenticat|not logged in|claude auth login/.test(e)) return false; // hard account error, incl. an expired or missing CLI login
   // A reached usage/spend cap is a wall until it resets — retrying just re-hits it.
   if (/usage limit|reached your|regain access/.test(e)) return false;
   return true;                                                        // otherwise treat as transient
