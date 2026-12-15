@@ -16,6 +16,7 @@ import { router as applicationsRoutes } from './routes/applications.mjs';
 import { router as followupsRoutes } from './routes/followups.mjs';
 import { bumpDataGeneration, NON_DATA_GETS, requestWritesData } from './lib/data-generation.mjs';
 import { prewarm } from './lib/prewarm.mjs';
+import { requestFullSpeed } from './lib/full-speed.mjs';
 import { router as applyRoutes, applyJobs } from './routes/apply.mjs';
 import { router as workflowRoutes, workflowJobs } from './routes/workflow.mjs';
 import { router as agentRoutes, agentJobs } from './routes/agent.mjs';
@@ -328,6 +329,7 @@ function openDashboardWindow(url) {
 
 catchUpEventStore(DATA_DIR);
 app.listen(PORT, HOST, () => {
+  if (!process.env.TJK_NO_FULL_SPEED) requestFullSpeed();
   const shown = HOST === '0.0.0.0' || HOST === '::' ? `your machine on port ${PORT} (all interfaces)` : `http://localhost:${PORT}`;
   console.log(`trajecktory Dashboard → ${shown}`);
   if (HOST === '0.0.0.0' || HOST === '::') {

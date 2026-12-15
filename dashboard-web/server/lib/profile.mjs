@@ -10,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { ROOT_DIR } from '../config.mjs';
 
-const PROFILE_YML = process.env.TJK_PROFILE_YML
+export const PROFILE_YML = process.env.TJK_PROFILE_YML
   ? path.resolve(process.env.TJK_PROFILE_YML)
   : path.resolve(ROOT_DIR, 'config', 'profile.yml');
 

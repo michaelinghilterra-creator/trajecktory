@@ -33,8 +33,13 @@ import { INFLUENCE_RANK, DEFAULT_TIER } from '../../../lib/influence-tier.mjs';
 // The identity key for a LinkedIn profile URL: a bare, lowercased /in/ slug, or
 // '' when the input is not a profile URL. Never returns a truthy value it did not
 // actually parse out of a /in/ segment.
+const LINKEDIN_KEY_CACHE_MAX = 20000;
+const linkedinKeyCache = new Map();
+
 export function linkedinKey(url) {
-  const bounded = String(url ?? '').slice(0, 2000);
+  const input = String(url ?? '');
+  if (linkedinKeyCache.has(input)) return linkedinKeyCache.get(input);
+  const bounded = input.slice(0, 2000);
   let searchable = '';
   for (const character of bounded) {
     if (character.codePointAt(0) < 128) searchable += character;
@@ -44,12 +49,19 @@ export function linkedinKey(url) {
     }
   }
   const match = searchable.match(/linkedin\.com\/in\/([A-Za-z0-9\-_%.]+)/i);
-  if (!match) return '';
+  if (!match) {
+    if (linkedinKeyCache.size >= LINKEDIN_KEY_CACHE_MAX) linkedinKeyCache.clear();
+    linkedinKeyCache.set(input, '');
+    return '';
+  }
   let slug;
   try { slug = decodeURIComponent(match[1]); } catch { slug = match[1]; }
   let end = slug.length;
   while (end > 0 && slug.charCodeAt(end - 1) === 47) end--;
-  return slug.slice(0, end).toLowerCase();
+  const result = slug.slice(0, end).toLowerCase();
+  if (linkedinKeyCache.size >= LINKEDIN_KEY_CACHE_MAX) linkedinKeyCache.clear();
+  linkedinKeyCache.set(input, result);
+  return result;
 }
 
 // Normalize a person name for matching: drop diacritics, parentheticals (maiden

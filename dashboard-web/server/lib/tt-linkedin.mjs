@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { DATA_DIR, TT_LINKEDIN_PATH } from '../config.mjs';
-import { appendEventsWithEffects, renderLegacyFile } from '../../../lib/legacy-files.mjs';
+import { appendEventsWithEffects, renderLegacyFile, scopedValue } from '../../../lib/legacy-files.mjs';
 import { inLogWrite, localToday, logWritesEnabled, withLogRead, withLogWrite } from '../../../lib/log-writes.mjs';
 
 /**
@@ -55,16 +55,26 @@ export function readLinkedInMap() {
   if (logWritesEnabled(DATA_DIR)) {
     try {
       return withLogRead(DATA_DIR, store => {
-        const text = renderLegacyFile(store, 'tt-linkedin.json');
-        if (text === null) return {};
-        const value = JSON.parse(text);
-        return value && typeof value === 'object' ? value : {};
+        const map = scopedValue(store, 'parsed:tt-linkedin.json', () => {
+          const text = renderLegacyFile(store, 'tt-linkedin.json');
+          if (text === null) return {};
+          const value = JSON.parse(text);
+          return value && typeof value === 'object' ? value : {};
+        });
+        return Object.fromEntries(Object.entries(map).map(([key, entry]) => [
+          key,
+          entry && typeof entry === 'object' ? { ...entry } : entry,
+        ]));
       });
     } catch {
       return {};
     }
   }
-  return readMap();
+  const map = readMap();
+  return Object.fromEntries(Object.entries(map).map(([key, entry]) => [
+    key,
+    entry && typeof entry === 'object' ? { ...entry } : entry,
+  ]));
 }
 
 // Label for one contact. Default 'Not Connected' when no entry exists.

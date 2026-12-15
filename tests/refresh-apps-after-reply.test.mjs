@@ -45,6 +45,10 @@ const publishEffect = publishEffectStart > -1 && publishEffectEnd > -1
 check(refreshAppsIndex > -1, 'app.jsx still defines refreshApps with useCallback');
 check(publishIndex > refreshAppsIndex, 'app.jsx publishes tjkRefreshApps after refreshApps is defined');
 check(/useEffect\([\s\S]*window\.tjkRefreshApps = refreshApps[\s\S]*\}, \[refreshApps\]\);/.test(publishEffect), 'app.jsx publishes tjkRefreshApps inside a useEffect depending on refreshApps');
+check(appJsx.includes("const etag = r.headers.get('etag')")
+  && appJsx.includes('etag === applicationsEtag.current'),
+'refreshApps compares the response ETag before parsing JSON');
+check(appJsx.includes('applicationsEtag.current = null'), 'the mock fallback clears the remembered applications ETag');
 
 const noAppLine = lineStartingWith(reviewJsx, 'const noApp =');
 check(noAppLine.includes("'dismiss'") && noAppLine.includes("'not-related'") && noAppLine.includes("'unmatched'"), 'reply row noApp covers dismiss, not-related, and unmatched');
