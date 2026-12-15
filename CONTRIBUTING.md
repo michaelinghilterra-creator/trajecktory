@@ -28,10 +28,10 @@ PRs without a corresponding issue may be closed if they don't align with the pro
    company, or figure. They cost a few hundred milliseconds. Bypass with `--no-verify`
    only when you are certain a finding is wrong.
 4. Create a branch (`git checkout -b feature/my-feature`)
-4. Make your changes
-5. Test with a fresh clone (see [docs/SETUP.md](docs/SETUP.md))
-6. Commit and push
-7. Open a Pull Request referencing the issue
+5. Make your changes
+6. Test with a fresh clone (see [docs/SETUP.md](docs/SETUP.md))
+7. Commit and push
+8. Open a Pull Request referencing the issue
 
 ## What to Contribute
 

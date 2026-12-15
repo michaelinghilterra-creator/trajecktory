@@ -47,6 +47,9 @@ about a file they have never heard of.
 
 ## Inventory
 
+This table and the decisions after it describe the app before the gates were built. What was
+built is listed at the end of this page.
+
 Every credential-gated surface, what it costs the user to unlock, and what happens today
 if they have not.
 
@@ -62,7 +65,7 @@ if they have not.
 | Cover letter `.docx` | pandoc on PATH | Yes | Not modeled | Silently falls back to HTML |
 | Everything AI | Claude Code sign-in, paid plan | Yes | `/api/claude-status` plus a Launchpad sign-in button | Surfaced already |
 | Agent web search | Workspace trust flag | Yes | Same status endpoint, warns before a run is paid for | Surfaced already |
-| LinkedIn posting | Buffer token | Yes | Not built | Nothing to gate yet. Build the gate with the feature |
+| LinkedIn posting | Buffer token | Yes | Setup, API keys, Social posting | Surfaced already. Content, Publish says Buffer is not connected and where to add the key |
 
 Two gaps, then: **Gmail** and **contact verification**. The rest is already modeled, and
 the Launchpad boosters are the pattern the two gaps should be pulled into rather than a

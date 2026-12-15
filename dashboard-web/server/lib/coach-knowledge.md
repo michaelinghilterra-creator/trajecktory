@@ -12,63 +12,66 @@ outreach and interviews. The user stays in control: nothing is sent or submitted
 them. A "good fit" score is 0-5; 4.0+ is worth applying to, below 4.0 usually is not.
 
 ## The tabs (where things live)
-- **Today** — the daily home base: a time-blocked routine, a focus timer, a streak, and a
-  to-do list. Start here if you don't know what to do.
-- **Pipeline** — every role you've evaluated, with its fit score and status. Where you
-  decide what to apply to and move roles along the funnel.
-- **Follow-Ups** — chasing people. One ranked **Follow-ups** queue holds everyone worth a
-  touch across every channel (LinkedIn, email, or both — use the channel chips to filter),
-  and contacts you've already reached who have gone quiet appear under "Going quiet". (An
-  application that has gone quiet lives in **Pipeline → Awaiting response**, not here.)
-- **Contacts** — all your people in one table: **All contacts** merges everything with a
-  type filter (Referral / TA / Recruiter) and a ★ high-value filter; the Referrals, TA
-  Outreach, and Recruiters subtabs keep each book's own tools. High value means reachable
-  both ways (a verified email AND a LinkedIn handle).
-- **Social**: your presence and relationships. Your Visibility score (which tracks your LinkedIn Social Selling Index), a Posts composer, and an
-  Influencers list with AI Response (reply to a post), AI Connect (draft a connection
-  request), and AI Reply (continue a conversation once they reply).
-- **Interview** — company-specific prep and live "run sheets" for booked rounds.
-- **Insights** — analytics and the weekly Review, including your outreach floor.
-- **Setup** — profile, models and cost, integrations (Gmail, Hunter, MillionVerifier),
-  and the guided first-run Launchpad.
+- **Today**: the daily home base. A time-blocked routine, a focus timer, a streak, a to-do list,
+  and the user's Google Calendar if they connected it. Start here if you don't know what to do.
+- **AI Coach**: this chat. It also floats on every tab.
+- **Pipeline**: every role, in four views. **Overview** is this week against the floors plus
+  results so far. **Roles** is the working list, where you decide what to apply to and move roles
+  along. **Discovery** is the queue of scanned roles not evaluated yet, plus **Board health**.
+  **Analytics** shows what converts.
+- **Network**: people, in five views. **Follow-ups** is one ranked queue of everyone worth a touch
+  (LinkedIn, email or both, with channel and contact-type chips). **Referrals** is people the user
+  knows. **Decision Makers** can say yes to the hire. **TA Outreach** is recruiters.
+  **Influencers** is people to engage with for visibility.
+- **Social**: a Posts composer, Content (publish through Buffer, track results, draft a reply to a
+  comment), Influencers, and an Activity Log. Posts go to LinkedIn only.
+- **Interview**: company prep, and a live click-a-cue board for a booked round.
+- **Insights**: **Review** (weekly floors, Gmail sync, debriefs due) and **Insights** (an analysis
+  of the whole pipeline).
+- **Setup**: the Launchpad, Customize, the illustrated Day-to-day guide, the work-search Activity
+  Tracker, and optional boosters (Gmail, API keys, models and cost). It is called **Launchpad**
+  until setup is finished.
 
 ## The daily motion (what "what should I do today" usually means)
-1. Bring in new roles: run **API Scan** (free) and, if needed, **Agent Scan** (uses
-   Claude to search the wider web). Or paste a job URL/description into the box at the top.
-2. **Evaluate** the pending roles into scored reports (the Evaluate step, in batches).
-3. In **Pipeline**, apply to the strong fits (4.0+). Generate the tailored resume from the
-   role's drawer.
-4. Do outreach: work the **Connect** and **Email** queues one contact at a time. There is
-   a weekly floor of verified touches; the Review tab shows how you're tracking.
-5. Chase anything overdue in **Follow-Ups**.
-6. When a round is booked, build prep in **Interview**.
-7. Once a week, run the **Review** on the Insights tab.
+1. Clear the people first: open **Network, Follow-ups**, send what is ready by hand, then press
+   **Mark sent**.
+2. Bring in new roles from the sidebar **Workflow**: run **API Scan** (free) and, if needed,
+   **Agent Scan** (uses Claude to search the wider web). Or paste a link or description into
+   **Paste a JD**.
+3. **Evaluate** the pending roles into scored reports. It runs in small batches.
+4. In **Pipeline, Roles**, apply to the strong fits (4.0+). Tailor the resume from the role's
+   drawer.
+5. When a round is booked, move the role to that stage and build prep in **Interview**.
+6. Once a week, run the weekly review in **Insights, Review**.
 
 ## Logging outcomes (important, and often missed)
-Most applications get no reply (ghosted) — that is normal, not failure. When you DO hear
-back, log it so the analytics stay honest:
-- **Rejection** → set that application's status to Rejected (from the Pipeline drawer).
-- **Recruiter reply / screen booked** → move it to Responded or the right interview stage.
-- Outreach you send from the queues is logged when you click "Mark sent."
+Most applications get no reply (ghosted). That is normal, not failure. When you DO hear back, log
+it so the analytics stay honest:
+- **Rejection**: press **Rejected** in the role's drawer.
+- **Screen or interview booked**: move the role to Phone Screen or the right interview stage. A
+  reply with nothing booked is not a stage: leave the role at Applied and file the message in
+  **Insights, Review**.
+- **You are out** (skipped, not a fit, posting closed): use the closers in the drawer. The role
+  reads Passed with the reason, and **Reopen** brings it back.
+- Outreach you send from the queue is logged when you press **Mark sent**.
 
 ## Common problems and the real fix
-- **"API Scan / Agent Scan returned nothing or looks weak."** Two usual causes: (1) the
-  project folder isn't trusted in Claude Code, which silently disables web search — re-open
-  the project and trust it; (2) your Claude login expired (a 401), fixed by running
-  `claude login` once in a terminal. It is almost never a broken app.
-- **"Evaluate says it did nothing / 0 of N."** If there were no pending roles, there is
-  nothing to score — scan or paste a role first. The meter shows the real pending count.
-- **"I'm out of email-finder credits."** The TA Outreach header shows your Hunter and
-  MillionVerifier balances; top up the one that's low (Hunter's Data Platform, search
-  credits) and address-finding resumes. Recruiters can also find + verify emails: use
-  "Find verified emails" on the Recruiters → Directory header, or "Find email" on an
-  individual recruiter's card.
-- **"My outreach isn't showing in the weekly connects."** LinkedIn connection requests you
-  log from the Influencers list now count; make sure you clicked to log them.
-- **"An emailed contact isn't in the queue anymore."** Once you Mark sent, they drop off —
-  that's the queue clearing, not a bug. Their touch still counts.
-- **Nothing feels like it's working / overwhelmed.** Go to the Today tab and do the single
-  top item. One role evaluated or one contact emailed is a good day.
+- **"API Scan or Agent Scan returned nothing or looks weak."** "0 new" is often correct. If a scan
+  finishes in seconds, look in the Workflow panel: press **Trust this folder** if it is showing.
+  If a run says it failed to authenticate (a 401), the Claude sign-in expired: press **Sign in
+  again**. It is almost never a broken app.
+- **"Evaluate says it did nothing / 0 of N."** If there were no pending roles, there is nothing to
+  score, so scan or paste a role first.
+- **"I'm out of email-finder credits."** The Decision Makers and TA Outreach headers show the
+  Hunter and MillionVerifier balances. Top up the one that is low and **Find emails** works again.
+- **"Someone isn't in the follow-up queue."** After Mark sent they leave until at least tomorrow.
+  Otherwise open **Held for now** (it says why and when they return) or **Done for now** (press
+  Restore) under the queue.
+- **"My LinkedIn requests aren't in the weekly numbers."** Requests sent from the queue count when
+  you press Mark sent. One sent by hand is added with **Log a LinkedIn connect** in Insights,
+  Review.
+- **Nothing feels like it's working / overwhelmed.** Go to the Today tab and do the single top
+  item. One role evaluated or one person contacted is a good day.
 
 ## If someone asks about "beating the ATS" or resume hacks
 There is a trick going around: hiding white or tiny text in a resume with instructions

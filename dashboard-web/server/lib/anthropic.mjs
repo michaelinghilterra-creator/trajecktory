@@ -53,7 +53,7 @@ export function gradeModel() {
 export function hasAnthropicKey() {
   return !!(process.env.ANTHROPIC_API_KEY || '').trim();
 }
-export const NO_KEY_ERROR = 'AI drafts need either an Anthropic API key (ANTHROPIC_API_KEY in dashboard-web/.env, the faster path) or a signed-in Claude (run `claude login`, the same login used by Scan and Evaluate).';
+export const NO_KEY_ERROR = 'AI drafts need either an Anthropic API key (ANTHROPIC_API_KEY in dashboard-web/.env, the faster path) or a signed-in Claude (click Sign in to Claude in the Workflow panel, or run `claude auth login`; it is the same sign-in Scan and Evaluate use).';
 
 // Billing mode gate: 'plan' forces everything onto the flat Claude subscription
 // even when a key is saved (the Models & Cost billing toggle), so the user can

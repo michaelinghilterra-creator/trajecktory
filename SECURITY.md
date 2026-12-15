@@ -15,8 +15,7 @@ Include:
 4. Suggested fix (if any)
 
 You will receive a response within 72 hours, and we will coordinate a fix before
-public disclosure. (Private vulnerability reporting is available once the
-repository is public.)
+public disclosure.
 
 ## Scope
 

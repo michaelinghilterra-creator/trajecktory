@@ -525,7 +525,7 @@ Default modes are in `modes/` (English). Additional language-specific modes are 
 
 ## CI/CD and Quality
 
-- **GitHub Actions** run on every PR: `test-all.mjs` (97 checks), CodeQL, dependency review,
+- **GitHub Actions** run on every PR: `test-all.mjs`, CodeQL, dependency review,
   auto-labeler (risk-based: 🔴 core-architecture, ⚠️ agent-behavior, 📄 docs), welcome bot for
   first-time contributors
 - **`main` is protected** by the `main-guard` ruleset, which enforces four rules:
@@ -636,7 +636,7 @@ message: a bad one silently bumps nothing and leaves the changelog empty, with a
 ## Community and Governance
 
 - **Code of Conduct**: Contributor Covenant 2.1 with enforcement actions (see `CODE_OF_CONDUCT.md`)
-- **Security**: private vulnerability reporting via email (see `SECURITY.md`)
+- **Security**: GitHub private vulnerability reporting (see `SECURITY.md`)
 - **Support**: help questions go to GitHub Discussions, not issues (see `SUPPORT.md`)
 
 ## Headless / Batch Mode

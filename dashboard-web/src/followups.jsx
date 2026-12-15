@@ -129,7 +129,7 @@ function FUBarRow({ label, n, total, color, tip }) {
 }
 
 function FUOverview({ items, thresholds, taThreshold, onOpen, compact }) {
-  // Contact-scoped: applications now live in Pipeline → Awaiting response, so this
+  // Contact-scoped: applications live in Pipeline → Roles, so this
   // overview describes only the people (TA contacts) going quiet.
   const parseScore = (s) => {
     if (typeof s === 'number') return s;
@@ -171,7 +171,7 @@ function FUOverview({ items, thresholds, taThreshold, onOpen, compact }) {
         <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>No contacts going quiet.</div>
         <div className="dim" style={{ fontSize: 12 }}>
           People you've already reached surface here once they cross {taThreshold || 14} days with no reply.
-          Applications awaiting a response live in <b>Pipeline → Awaiting response</b>.
+          Applications awaiting a response live in <b>Pipeline → Roles</b>, marked stale once they go quiet.
         </div>
       </div>
     );

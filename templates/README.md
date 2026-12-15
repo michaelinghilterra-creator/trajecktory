@@ -40,7 +40,7 @@ node generate-latex.mjs output/cv-name-company-date.tex output/custom-name.pdf
 
 ### portals.example.yml
 
-Pre-configured portal scanner with 45+ tracked companies and search queries. Contains title filters, company career page URLs, Greenhouse API endpoints, and WebSearch queries.
+Pre-configured portal scanner with 123 tracked companies across 15 industries and search queries. Contains title filters, company career page URLs, Greenhouse API endpoints, and WebSearch queries.
 
 **To activate:** Copy to project root as `portals.yml` and customize the `title_filter.matrix` blocks (functions_bare, functions_ranked, seniority) for your target roles. Add or remove companies as needed.
 
