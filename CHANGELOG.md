@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.35.0](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.7...v5.35.0) (2026-12-15)
+
+
+### Features
+
+* faster, safer final public version with current guides ([#568](https://github.com/michaelinghilterra-creator/trajecktory/issues/568)) ([407ac08](https://github.com/michaelinghilterra-creator/trajecktory/commit/407ac08b1ab6daad446b40c376402022d41eea28))
+
 ## [5.34.7](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.6...v5.34.7) (2026-12-14)
 
 
