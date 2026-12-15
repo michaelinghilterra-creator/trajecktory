@@ -15,7 +15,7 @@ function laneBadge(lane) {
   const bg = lane === "trajecktory" ? "var(--blue)" : "var(--accent)";
   return React.createElement("span", {
     className: "kbd",
-    style: { background: bg, color: "#0a0a0c", borderColor: bg, fontWeight: 700 },
+    style: { background: bg, color: "var(--on-accent)", borderColor: bg, fontWeight: 700 },
   }, `${m.label} → ${m.channelLabel}`);
 }
 

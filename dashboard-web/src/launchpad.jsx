@@ -3038,7 +3038,7 @@ function TwcPanel({ toast }) {
                 <span style={{ fontSize: 12, fontWeight: 600 }}>{event.type}</span>
                 <span className="dim" style={{ fontSize: 11 }}>{event.organizer}{event.contact ? `, ${event.contact}` : ''} · {event.method}</span>
                 {event.notes && <span className="dim" style={{ fontSize: 11 }}>{event.notes}</span>}
-                <button className="btn ghost sm" type="button" onClick={() => removeEvent(event)} style={{ marginLeft: 'auto', color: '#ef4444' }}>Delete</button>
+                <button className="btn ghost sm" type="button" onClick={() => removeEvent(event)} style={{ marginLeft: 'auto', color: window.tjkInk('#ef4444') }}>Delete</button>
               </div>
             ))}
           </div>
@@ -3055,7 +3055,7 @@ function TwcPanel({ toast }) {
           as "nothing happened" when a range had no activity or From was after To. */}
       {data && data.count === 0 && (
         <div className="card padded-lg col" style={{ gap: 6, borderColor: 'rgba(234,179,8,0.5)' }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#eab308' }}>No activities in this range</div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: window.tjkInk('#eab308') }}>No activities in this range</div>
           <div className="dim" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
             {from && to && from > to
               ? <>Your <strong>From</strong> date ({from}) is after your <strong>To</strong> date ({to}). Swap them so the earlier date is on the left, then Generate again.</>

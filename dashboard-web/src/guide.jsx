@@ -581,7 +581,7 @@ const DG_CSS = `
 .dg-note-k{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;
            font-weight:700;padding:2px 7px;border-radius:99px;flex:none;margin-top:1px}
 .dg-tip{background:var(--accent-bg);border:1px solid rgba(var(--accent-rgb),.30)}
-.dg-tip .dg-note-k{background:var(--accent);color:#fff}
+.dg-tip .dg-note-k{background:var(--accent);color:var(--on-accent)}
 .dg-warn{background:var(--panel-3);border:1px solid var(--border-2)}
 .dg-warn .dg-note-k{background:var(--text-mute);color:var(--panel)}
 .dg-why{font-style:normal !important}

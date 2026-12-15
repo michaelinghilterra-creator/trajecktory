@@ -533,7 +533,7 @@ function ActivityView({ influencers, engagementLog, setEngagementLog }) {
                     <span style={{ marginLeft: "auto", fontFamily: "var(--mono)", fontSize: 10.5, color: "var(--text-mute)" }}>{a.date}</span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--text-dim)", margin: "5px 0 7px", lineHeight: 1.55 }}>{a.message}</div>
-                  <div style={{ display: "flex", gap: 14 }}>
+                  <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                     <span className={"pill " + (a.responseReceived === "Yes" ? "green" : "")} style={{ opacity: a.responseReceived === "Yes" ? 1 : .45 }}><span className="d" />{a.responseReceived === "Yes" ? "Response received" : "No response"}</span>
                     <span className={"pill " + (a.connectionMade === "Connected" ? "accent" : "")} style={{ opacity: a.connectionMade === "Connected" ? 1 : .45 }}><span className="d" />{a.connectionMade === "Connected" ? "Connected" : "Not connected"}</span>
                   </div>

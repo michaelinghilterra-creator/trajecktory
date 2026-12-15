@@ -665,7 +665,7 @@ window.Sidebar = function Sidebar({ tab, setTab, stats, setupState, onDataChange
             <span className="mono" style={{ width: 14, textAlign: "center", color: tab === it.key ? "var(--accent)" : "inherit" }}>{it.icon}</span>
             <span>{it.label}</span>
             {it.badge ? (
-              <span className="kbd" style={{ background: "var(--accent)", color: "#0a0a0c", borderColor: "var(--accent)", fontWeight: 700 }}>{it.badge}</span>
+              <span className="kbd" style={{ background: "var(--accent)", color: "var(--on-accent)", borderColor: "var(--accent)", fontWeight: 700 }}>{it.badge}</span>
             ) : it.attention === "reconnect" ? (
               <span className="kbd" title="Gmail connection expired. Reconnect to resume catching replies and bounces"
                 style={{ background: "var(--red)", color: "#fff", borderColor: "var(--red)", fontWeight: 700 }}>!</span>
@@ -1421,7 +1421,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
               <button className="btn ghost sm" onClick={() => setSpendGate(null)}>Cancel</button>
               {spendGate.n !== 0 && (
-                <button className="btn sm" style={{ background: 'var(--accent)', color: '#0a0a0c', border: '1px solid var(--accent)' }}
+                <button className="btn sm" style={{ background: 'var(--accent)', color: 'var(--on-accent)', border: '1px solid var(--accent)' }}
                   onClick={() => {
                     if (spendGate.dontAsk) { try { sessionStorage.setItem('trj.skipSpendGate', '1'); } catch {} }
                     const step = spendGate.step;
@@ -1553,7 +1553,7 @@ window.Topbar = function Topbar({ search, setSearch, searchPlaceholder, theme, s
       <div className="row" style={{ marginLeft: "auto", gap: 10 }}>
         <button className="btn ghost sm" onClick={openCmd} title="Command palette (⌘K)">
           <span style={{ opacity: 0.7 }}>⌘</span>K
-          <span style={{ marginLeft: 6, opacity: 0.8 }}>commands</span>
+          <span className="cmdk-note" style={{ marginLeft: 6, opacity: 0.8 }}>commands</span>
         </button>
 
         <div className="conn">
@@ -1843,7 +1843,7 @@ window.UpdateBanner = function UpdateBanner({ info, toast, onDismiss }) {
     borderRadius: 6, border: '1px solid var(--border, rgba(127,127,127,0.3))',
     cursor: 'pointer', background: 'transparent', color: 'inherit',
   };
-  const primary = { ...btn, background: 'var(--accent)', color: '#0a0a0c', borderColor: 'var(--accent)', fontWeight: 700 };
+  const primary = { ...btn, background: 'var(--accent)', color: 'var(--on-accent)', borderColor: 'var(--accent)', fontWeight: 700 };
 
   function applyUpdate() {
     if (info.requiresReinstall) {

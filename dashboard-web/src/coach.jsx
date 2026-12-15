@@ -32,7 +32,7 @@ function CoachMessage({ m, onAct, acting, actedLabel }) {
         <div style={{
           padding: '8px 12px', borderRadius: 12, fontSize: 13.5, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
           background: isUser ? 'var(--accent)' : 'var(--panel-2)',
-          color: isUser ? '#fff' : 'var(--text)',
+          color: isUser ? 'var(--on-accent)' : 'var(--text)',
           border: isUser ? 'none' : '1px solid var(--border)',
           borderBottomRightRadius: isUser ? 3 : 12, borderBottomLeftRadius: isUser ? 12 : 3,
         }}>

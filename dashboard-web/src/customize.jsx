@@ -58,8 +58,8 @@ const GROUP_LABELS = { core: 'Core (recommended order)', enhance: 'Enhancements'
 function CustomizeCard({ section, onCopy }) {
   const configured = section.status === 'configured';
   const dot = configured
-    ? { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'Configured' }
-    : { bg: 'rgba(234,179,8,0.12)', color: '#eab308', text: 'At defaults' };
+    ? { bg: 'rgba(34,197,94,0.15)', color: window.tjkInk('#22c55e'), text: 'Configured' }
+    : { bg: 'rgba(234,179,8,0.12)', color: window.tjkInk('#eab308'), text: 'At defaults' };
 
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -134,7 +134,7 @@ window.CustomizePanel = function CustomizePanel() {
         <div style={{
           padding: '8px 12px', marginBottom: 12, borderRadius: 6, maxWidth: 720,
           background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.3)',
-          fontSize: 12, color: '#22c55e',
+          fontSize: 12, color: window.tjkInk('#22c55e'),
         }}>
           Prompt copied. Paste it into Claude Code or your AI agent.
         </div>

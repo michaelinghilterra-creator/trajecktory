@@ -15,7 +15,7 @@ function OutreachPills({ c }) {
     <>
       {c.isNew ? (
         <span title="Added by your most recent Reconcile. Clears the next time you reconcile."
-          style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: '#fff', verticalAlign: 'middle' }}>NEW</span>
+          style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--on-accent)', verticalAlign: 'middle' }}>NEW</span>
       ) : null}
       {c.notContacted ? (
         <span title="You haven't reached out to this contact yet."
@@ -749,7 +749,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
             <span className="dim" style={{ fontWeight: 400 }}>· {c.role || 'unknown role'}</span>
             {' '}<BookChip source={c.source} />
             {channels.linkedin && channels.email && c.isHighValue !== false ? <span title="High value: reachable on both email and LinkedIn. Worked on both channels."
-              style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--panel)', verticalAlign: 'middle' }}>HIGH VALUE</span> : null}
+              style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--on-accent)', verticalAlign: 'middle' }}>HIGH VALUE</span> : null}
             {c.isPrincipal ? <span title="Hiring principal: the decision-maker you would report to."
               style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.3px', padding: '2px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--accent) 18%, transparent)', color: 'var(--accent)', border: '1px solid color-mix(in srgb, var(--accent) 45%, transparent)', verticalAlign: 'middle' }}>PRINCIPAL</span> : null}
             <OutreachPills c={c} />
@@ -792,7 +792,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
             </div>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 8, flexShrink: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {/* This tracks the message the card asks you to send now, not whether this person was ever contacted. Calling it "not sent" caused intact contact history to look lost. */}
           {invitePending ? <span style={{
             fontSize: 10, fontWeight: 700, letterSpacing: '.3px', padding: '2px 7px', borderRadius: 4, verticalAlign: 'middle',
@@ -1442,7 +1442,7 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
             <span key={ch.id} {...window.tjkPressable(() => setChannel(ch.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? 'var(--accent)' : 'var(--panel-2)',
-              color: active ? '#15101f' : 'var(--text-dim)',
+              color: active ? 'var(--on-accent)' : 'var(--text-dim)',
               border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
             }}>{ch.label} <span style={{ opacity: 0.7, marginLeft: 3 }}>{n}</span></span>
           );
@@ -1461,7 +1461,7 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
             <span key={bk.id} {...window.tjkPressable(() => setBook(bk.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? cvar : 'var(--panel-2)',
-              color: active ? '#15101f' : 'var(--text-dim)',
+              color: active ? 'var(--on-accent)' : 'var(--text-dim)',
               border: `1px solid ${active ? cvar : 'var(--border)'}`,
             }}>{bk.label} <span style={{ opacity: 0.7, marginLeft: 3 }}>{n}</span></span>
           );

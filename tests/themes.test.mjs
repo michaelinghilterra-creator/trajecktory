@@ -200,5 +200,39 @@ for (const theme of CONTRAST_THEMES) {
   }
 }
 
+// ── Readable text ────────────────────────────────────────────────────────────
+// Status shades were picked for dark backgrounds, and the light palettes once showed them
+// at 1.4 to 1. Text needs about 4.5 to 1 against its background.
+const inkRgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const inkMix = (top, under, share) => top.map((v, i) => v * share + under[i] * (1 - share));
+const inkLuminance = (rgb) => {
+  const [r, g, b] = rgb.map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const inkContrast = (a, b) => {
+  const [hi, lo] = [inkLuminance(a), inkLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+for (const theme of ['dark', 'dim', 'light', ...DESIGNER]) {
+  const body = theme === 'dark' ? rootBody() : themeBody(theme);
+  const onAccent = inkContrast(inkRgb(tokenValue(body, 'on-accent')), inkRgb(tokenValue(body, 'accent')));
+  check(onAccent >= 4.5, `${theme}: text on a filled accent is readable (${onAccent.toFixed(1)})`);
+}
+for (const theme of ['light', 'paper', 'arctic']) {
+  const body = themeBody(theme);
+  const panel = inkRgb(tokenValue(body, 'panel'));
+  const keep = parseInt(tokenValue(body, 'ink-keep'), 10) / 100;
+  for (const name of ['green', 'yellow', 'red', 'blue', 'cyan', 'orange', 'accent']) {
+    const ink = inkRgb(tokenValue(body, name));
+    const ratio = inkContrast(ink, inkMix(ink, panel, 0.12));
+    check(ratio >= 4.5, `${theme}: --${name} text is readable on its own tint (${ratio.toFixed(1)})`);
+  }
+  for (const hex of ['#fcd34d', '#fbbf24', '#f59e0b', '#f97316', '#22d3ee', '#22c55e', '#60a5fa', '#a78bfa']) {
+    const ratio = inkContrast(inkMix(inkRgb(hex), [0, 0, 0], keep), inkMix(inkRgb(hex), panel, 0.16));
+    check(ratio >= 4.5, `${theme}: status shade ${hex} is readable once inked (${ratio.toFixed(1)})`);
+  }
+}
+check(/tweaks\.theme === "light"/.test(appJsx), 'Daylight keeps its own accent instead of the dark violet');
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

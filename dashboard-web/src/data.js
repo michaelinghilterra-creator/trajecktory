@@ -1,3 +1,7 @@
+// A status color used as TEXT. Dark themes keep it exactly as given; light themes mix in
+// black (--ink-keep in styles.css), because these shades were picked for dark backgrounds.
+window.tjkInk = (color) => `color-mix(in srgb, ${color} var(--ink-keep, 100%), #000)`;
+
 // Mock applications data — ~52 entries spanning all statuses
 // Fields: id, date (ISO), company, role, archetype, score, status, salary, target, sector, size, notes
 window.APPS = (() => {
@@ -106,26 +110,26 @@ fetch('/api/archetypes')
   .catch(() => {});
 
 window.STATUS_META = {
-  Evaluated:  { color: "#a78bfa", bg: "rgba(167,139,250,0.12)", icon: "◆" },
-  Applied:    { color: "#60a5fa", bg: "rgba(96,165,250,0.12)",  icon: "↗" },
+  Evaluated:  { color: window.tjkInk('#a78bfa'), bg: "rgba(167,139,250,0.12)", icon: "◆" },
+  Applied:    { color: window.tjkInk('#60a5fa'), bg: "rgba(96,165,250,0.12)",  icon: "↗" },
   // Interview ladder: amber -> deep-orange ramp (heats up toward Offer green).
-  "Phone Screen":   { color: "#fcd34d", bg: "rgba(252,211,77,0.14)",  icon: "☎" },
-  "1st Interview":  { color: "#fbbf24", bg: "rgba(251,191,36,0.14)",  icon: "①" },
-  "2nd Interview":  { color: "#f59e0b", bg: "rgba(245,158,11,0.14)",  icon: "②" },
-  "3rd Interview":  { color: "#f97316", bg: "rgba(249,115,22,0.14)",  icon: "③" },
+  "Phone Screen":   { color: window.tjkInk('#fcd34d'), bg: "rgba(252,211,77,0.14)",  icon: "☎" },
+  "1st Interview":  { color: window.tjkInk('#fbbf24'), bg: "rgba(251,191,36,0.14)",  icon: "①" },
+  "2nd Interview":  { color: window.tjkInk('#f59e0b'), bg: "rgba(245,158,11,0.14)",  icon: "②" },
+  "3rd Interview":  { color: window.tjkInk('#f97316'), bg: "rgba(249,115,22,0.14)",  icon: "③" },
   // Defensive fallback for any legacy "Interview" rows (colored as 1st round).
-  Interview:  { color: "#fbbf24", bg: "rgba(251,191,36,0.14)",  icon: "●" },
-  Offer:      { color: "#22c55e", bg: "rgba(34,197,94,0.14)",   icon: "★" },
-  Rejected:   { color: "#ef4444", bg: "rgba(239,68,68,0.12)",   icon: "✕" },
-  Discarded:  { color: "#71717a", bg: "rgba(113,113,122,0.14)", icon: "−" },
-  SKIP:       { color: "#52525b", bg: "rgba(82,82,91,0.14)",    icon: "/" },
-  Closed:     { color: "#78716c", bg: "rgba(120,113,108,0.14)", icon: "⊘" },
-  "Not a Fit":{ color: "#b45309", bg: "rgba(180,83,9,0.12)",   icon: "≠" },
-  Passed:     { color: "#71717a", bg: "rgba(113,113,122,0.14)", icon: "−" },
-  "No Response":{ color: "#6b7280", bg: "rgba(107,114,128,0.14)", icon: "∅" },
+  Interview:  { color: window.tjkInk('#fbbf24'), bg: "rgba(251,191,36,0.14)",  icon: "●" },
+  Offer:      { color: window.tjkInk('#22c55e'), bg: "rgba(34,197,94,0.14)",   icon: "★" },
+  Rejected:   { color: window.tjkInk('#ef4444'), bg: "rgba(239,68,68,0.12)",   icon: "✕" },
+  Discarded:  { color: window.tjkInk('#71717a'), bg: "rgba(113,113,122,0.14)", icon: "−" },
+  SKIP:       { color: window.tjkInk('#52525b'), bg: "rgba(82,82,91,0.14)",    icon: "/" },
+  Closed:     { color: window.tjkInk("#78716c"), bg: "rgba(120,113,108,0.14)", icon: "⊘" },
+  "Not a Fit":{ color: window.tjkInk("#b45309"), bg: "rgba(180,83,9,0.12)",   icon: "≠" },
+  Passed:     { color: window.tjkInk('#71717a'), bg: "rgba(113,113,122,0.14)", icon: "−" },
+  "No Response":{ color: window.tjkInk("#6b7280"), bg: "rgba(107,114,128,0.14)", icon: "∅" },
 };
 
-window.scoreColor = (s) => s == null ? "#71717a" : s >= 4.0 ? "#22c55e" : s >= 3.0 ? "#eab308" : "#ef4444";
+window.scoreColor = (s) => window.tjkInk(s == null ? "#71717a" : s >= 4.0 ? "#22c55e" : s >= 3.0 ? "#eab308" : "#ef4444");
 window.scoreBucket = (s) => s == null ? "n/a" : s >= 4.0 ? "strong" : s >= 3.0 ? "borderline" : "weak";
 window.fmtScore = (s) => s != null ? s.toFixed(1) : "N/A";
 

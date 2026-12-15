@@ -421,8 +421,9 @@ function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", tweaks.theme);
-    if (DESIGNER_THEMES.has(tweaks.theme)) {
-      // Designer palette supplies its own accent. Clear any inline override
+    if (DESIGNER_THEMES.has(tweaks.theme) || tweaks.theme === "light") {
+      // Daylight needs its own darker accent: the default violet is made for dark
+      // backgrounds and is hard to read on white. A designer palette also supplies its own. Clear any inline override
       // (left over from a base theme) so the theme's CSS --accent wins.
       root.style.removeProperty("--accent");
       root.style.removeProperty("--accent-bg");
