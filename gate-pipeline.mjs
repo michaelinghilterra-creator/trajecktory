@@ -16,7 +16,7 @@
 //
 // Exit code: 0 always (a low live rate is not a script error).
 
-import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { launchSandboxedChromium } from './lib/sandboxed-chromium.mjs';
@@ -25,6 +25,7 @@ import { classifyLiveness, parseWorkdayUrl, checkWorkdayLiveness, workdaySiteFro
 import { isSafeLivenessUrl } from './lib/safe-url.mjs';
 import { buildDecidedIndex, findDecided, buildActiveRoleIndex, findActiveRepost, sourceUrlFromSnapshot, normalizeCompany } from './lib/identity.mjs';
 import { appendGateHistory } from './lib/gate-history.mjs';
+import { appendMergeDrops } from './lib/merge-drops.mjs';
 import { localToday } from './lib/local-date.mjs';
 import { buildFingerprintIndex, findDuplicateJd, snapshotFingerprint } from './lib/jd-fingerprint.mjs';
 import { buildSimilarityIndex, similarRepostFor } from './lib/jd-similarity.mjs';
@@ -53,11 +54,7 @@ const todayISO = () => localToday();
 // suppression the user cannot inspect is the exact failure this guard fixes, so
 // every drop is recorded.
 function flushDropLog(rows) {
-  if (!rows.length) return;
-  if (!existsSync(MERGE_DROPS)) {
-    writeFileSync(MERGE_DROPS, 'date\treason\tprior_num\tprior_status\tcompany\trole\turl\n', 'utf8');
-  }
-  appendFileSync(MERGE_DROPS, rows.join('\n') + '\n', 'utf8');
+  appendMergeDrops(MERGE_DROPS, rows);
 }
 
 const args = process.argv.slice(2);
@@ -180,7 +177,7 @@ if (!allowReeval) {
     if (repost) {
       lines[p.idx] = `- [!] ${p.url}${p.suffix} — repost of #${repost.num} (${repost.status}); already engaged, skipped`;
       repostCount++;
-      dropLog.push(`${todayISO()}\trepost\t${repost.num}\t${repost.status}\t${p.company}\t${p.role}\t${p.url}`);
+      dropLog.push({ date: todayISO(), reason: 'repost', priorNum: repost.num, priorStatus: repost.status, company: p.company, role: p.role, url: p.url });
       gateHistoryRows.push({ url: p.url, company: p.company, role: p.role, result: 'repost', reason: `repost of #${repost.num} (${repost.status}); already engaged` });
       console.log(`  ⏭ repost    of #${repost.num} (${repost.status}) — ${p.company} / ${p.role}`);
       continue;
@@ -193,7 +190,7 @@ if (!allowReeval) {
         if (prior) {
           lines[p.idx] = `- [!] ${p.url}${p.suffix} — duplicate JD of #${prior.num} (${prior.status}); identical text, skipped`;
           dupJdCount++;
-          dropLog.push(`${todayISO()}\tduplicate-jd\t${prior.num}\t${prior.status}\t${p.company}\t${p.role}\t${p.url}`);
+          dropLog.push({ date: todayISO(), reason: 'duplicate-jd', priorNum: prior.num, priorStatus: prior.status, company: p.company, role: p.role, url: p.url });
           gateHistoryRows.push({ url: p.url, company: p.company, role: p.role, result: 'duplicate', reason: `duplicate JD of #${prior.num} (${prior.status}); identical text` });
           console.log(`  ⏭ duplicate  of #${prior.num} (${prior.status}) — ${p.company} / ${p.role}`);
           continue;
@@ -203,7 +200,7 @@ if (!allowReeval) {
         if (first) {
           lines[p.idx] = `- [!] ${p.url}${p.suffix} — duplicate JD of an earlier pending posting in this batch (${first.url})`;
           dupJdCount++;
-          dropLog.push(`${todayISO()}\tduplicate-jd\tbatch\tpending\t${p.company}\t${p.role}\t${p.url}`);
+          dropLog.push({ date: todayISO(), reason: 'duplicate-jd', priorNum: 'batch', priorStatus: 'pending', company: p.company, role: p.role, url: p.url });
           gateHistoryRows.push({ url: p.url, company: p.company, role: p.role, result: 'duplicate', reason: `duplicate JD of an earlier pending posting in this batch (${first.url})` });
           console.log(`  ⏭ duplicate  of earlier pending posting — ${p.company} / ${p.role}`);
           continue;
@@ -217,7 +214,7 @@ if (!allowReeval) {
         const pct = Math.round(hit.similarity * 100);
         lines[p.idx] = `- [!] ${p.url}${p.suffix} — similar repost of #${hit.num} (${hit.status}); JD ${pct}% alike, skipped`;
         similarCount++;
-        dropLog.push(`${todayISO()}\tsimilar-repost\t${hit.num}\t${hit.status}\t${p.company}\t${p.role}\t${p.url}`);
+        dropLog.push({ date: todayISO(), reason: 'similar-repost', priorNum: hit.num, priorStatus: hit.status, company: p.company, role: p.role, url: p.url });
         gateHistoryRows.push({ url: p.url, company: p.company, role: p.role, result: 'duplicate', reason: `similar repost of #${hit.num} (${hit.status}); JD ${pct}% alike` });
         console.log(`  ↳ similar   to #${hit.num} (${hit.status}) — ${p.company} / ${p.role}`);
         continue;

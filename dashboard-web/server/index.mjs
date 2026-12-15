@@ -53,6 +53,8 @@ import { router as peopleRoutes } from './routes/people.mjs';
 import { router as personMessagesRoutes } from './routes/person-messages.mjs';
 import { getIdentity, getArchetypeNames } from './lib/profile.mjs';
 import { catchUpEventStore } from './lib/event-store-startup.mjs';
+import { normalizeGuardPath, isOwnLoopbackOrigin } from './lib/request-guard.mjs';
+export { normalizeGuardPath } from './lib/request-guard.mjs';
 
 // Process-level safety nets (unhandledRejection, uncaughtException, exit,
 // signals) are registered in crash-capture.mjs, which also tees all console
@@ -62,8 +64,8 @@ const app = express();
 
 // The dashboard has no user accounts; it is a local single-user tool. These
 // two controls keep it that way even though it speaks HTTP:
-//   1. CORS is scoped to localhost origins (any port) instead of wildcard, so
-//      a page on another site cannot read the dashboard's API responses.
+//   1. CORS accepts only this server's exact loopback origin, including port, so
+//      another local web app cannot read or write the dashboard's API.
 //   2. A per-start token, delivered as a SameSite=Strict cookie when the
 //      dashboard HTML loads, is required on every state-changing request.
 //      The browser sends the cookie automatically on same-origin requests, so
@@ -84,9 +86,16 @@ const SIDE_EFFECT_GETS = new Set([
   '/api/coach/brief',
   '/api/google/replies',
   '/api/google/health',
+  '/api/google/calendar/today',
+  '/api/setup/changelog',
   '/api/buffer/channels',
   '/api/tt-reconcile/credit-balances',
 ]);
+
+function guardedRequest(req) {
+  const requestPath = normalizeGuardPath(req.path);
+  return MUTATING_METHODS.has(req.method) || (req.method === 'GET' && SIDE_EFFECT_GETS.has(requestPath));
+}
 
 // Host-header allow-list — the DNS-rebinding defense (security: CWE-346). The
 // CORS/token guards below key on Origin, but a rebound domain becomes same-origin
@@ -107,14 +116,13 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors({
+app.use(cors(req => ({
   origin(origin, cb) {
-    // No Origin header = same-origin / non-browser client (curl, the CLI).
-    if (!origin || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return cb(null, true);
-    cb(new Error('Not allowed by CORS'));
+    if (isOwnLoopbackOrigin(origin, req.headers.host)) return cb(null, true);
+    cb(null, false);
   },
   credentials: true,
-}));
+})));
 app.use(express.json({ limit: '12mb' })); // 12mb so the Launchpad can accept a base64 CV upload
 
 function readCookie(req, name) {
@@ -139,9 +147,11 @@ app.use((req, res, next) => {
 // Require the token on state-changing requests (which include the agent-spawn
 // and workflow routes, all POST). Reads stay open so the UI loads cleanly.
 app.use((req, res, next) => {
-  const needsToken = MUTATING_METHODS.has(req.method) ||
-    (req.method === 'GET' && SIDE_EFFECT_GETS.has(req.path));
+  const needsToken = guardedRequest(req);
   if (!needsToken) return next();
+  if (!isOwnLoopbackOrigin(req.headers.origin, req.headers.host)) {
+    return res.status(403).json({ error: 'Forbidden: Origin must match this dashboard server.' });
+  }
   const provided = readCookie(req, AUTH_COOKIE) || req.headers['x-tjk-token'];
   if (provided === AUTH_TOKEN) return next();
   res.status(403).json({
@@ -151,7 +161,7 @@ app.use((req, res, next) => {
 // POSTs that write nothing a read-side cache depends on; every page load sends the first.
 const NON_DATA_POSTS = new Set(['/api/system/update-check', '/api/setup/activation/event', '/api/setup/preflight']);
 app.use((req, res, next) => {
-  const writes = requestWritesData(req.method, req.path, {
+  const writes = requestWritesData(req.method, normalizeGuardPath(req.path), {
     mutatingMethods: MUTATING_METHODS,
     sideEffectGets: SIDE_EFFECT_GETS,
     nonDataPosts: NON_DATA_POSTS,
@@ -335,7 +345,11 @@ app.listen(PORT, HOST, () => {
   if (HOST === '0.0.0.0' || HOST === '::') {
     console.log('  ⚠ Bound to all interfaces with no authentication — anyone on your network can reach this.');
   }
-  console.log(`  Auth token for CLI/curl (x-tjk-token header): ${AUTH_TOKEN}`);
+  if (process.stdout.isTTY || process.env.TJK_PRINT_TOKEN === '1') {
+    process.stdout.write(`  Auth token for CLI/curl (x-tjk-token header): ${AUTH_TOKEN}\n`);
+  } else {
+    console.log('  Auth token hidden. Set TJK_PRINT_TOKEN=1 to show it at startup.');
+  }
   openDashboardWindow(`http://localhost:${PORT}`);
   if (!process.env.TJK_NO_PREWARM) setTimeout(() => { prewarm({ port: PORT, token: AUTH_TOKEN }).catch(() => {}); }, 100);
 });

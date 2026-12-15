@@ -527,7 +527,7 @@ window.ReferralsTab = function ReferralsTab({ search } = {}) {
 
       {/* Templates */}
       <div className="card padded-lg">
-        <div className="card-head" style={{ cursor: 'pointer' }} onClick={() => setTemplatesOpen(o => !o)}>
+        <div className="card-head" style={{ cursor: 'pointer' }} {...window.tjkPressable(() => setTemplatesOpen(o => !o))} aria-expanded={templatesOpen}>
           <div className="card-title">Reconnect &amp; ask templates</div>
           <button className="btn ghost sm">{templatesOpen ? 'Hide' : 'Show'}</button>
         </div>

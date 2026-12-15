@@ -158,6 +158,43 @@ section('BACKWARD COMPATIBILITY: no ceilingBasis means the authored number stand
   const s = score({ scoreCeiling: 1.5, ceilingReason: 'Base pay below the floor' });
   check(s === 1.5, `a legacy report with no basis keeps its authored ceiling (got ${s})`);
 }
+
+section('current reports infer a unique basis from ratings only');
+{
+  const current = report({
+    date: '2030-01-02',
+    scoreCeiling: 1.5,
+    globalScore: [
+      { key: 'fit', dim: 'Fit', val: 5, max: 5 },
+      { key: 'northStar', dim: 'North Star', val: 5, max: 5 },
+      { key: 'level', dim: 'Level', val: 5, max: 5 },
+      { key: 'location', dim: 'Location', val: 5, max: 5 },
+      { key: 'buildDepth', dim: 'Build', val: 1, max: 5 },
+      { key: 'redFlags', dim: 'Red Flags', val: 5, max: 5 },
+    ],
+  });
+  const derived = deriveReportScore(current, CFG);
+  const data = JSON.parse(derived.newMd.split('---\n')[1]);
+  check(derived.score === 1.5, 'inference does not change the derived score');
+  check(data.ceilingBasis === 'buildDepth' && data.ceilingBasisSource === 'inferred', 'a unique build-depth match is labelled by code');
+}
+{
+  const current = report({
+    date: '2030-01-03',
+    scoreCeiling: 1.5,
+    globalScore: [
+      { key: 'fit', dim: 'Fit', val: 5, max: 5 },
+      { key: 'northStar', dim: 'North Star', val: 5, max: 5 },
+      { key: 'level', dim: 'Level', val: 5, max: 5 },
+      { key: 'location', dim: 'Location', val: 1, max: 5 },
+      { key: 'buildDepth', dim: 'Build', val: 1, max: 5 },
+      { key: 'redFlags', dim: 'Red Flags', val: 5, max: 5 },
+    ],
+  });
+  const derived = deriveReportScore(current, { ...CFG, locationCeilings: { 1: 1.5 } });
+  const data = JSON.parse(derived.newMd.split('---\n')[1]);
+  check(!('ceilingBasis' in data), 'an ambiguous rating match remains unlabeled');
+}
 {
   const s = score({ scoreCeiling: 1.5 });
   check(s === 1.5, `legacy report with no reason at all keeps its ceiling (got ${s})`);

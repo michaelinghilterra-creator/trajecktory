@@ -1398,7 +1398,7 @@ window.LaunchpadTab = function LaunchpadTab({ toast, setTab }) {
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 9l5-5 5 5" /><path d="M12 4v12" />
           </svg>
           <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>
-            Drag a file here, or <span onClick={() => document.getElementById('lp-cv-file').click()} style={{ color: 'var(--accent)', cursor: 'pointer' }}>browse your desktop</span>
+            Drag a file here, or <span {...window.tjkPressable(() => document.getElementById('lp-cv-file').click())} style={{ color: 'var(--accent)', cursor: 'pointer' }}>browse your desktop</span>
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-mute)', marginTop: 4 }}>.docx, .pdf, .md or .txt · a .docx also seeds your resume master</div>
         </div>

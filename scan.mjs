@@ -170,11 +170,12 @@ function detectApi(company) {
 
   // Workday: detect from myworkdayjobs.com URL
   // Pattern: https://{tenant}.{shard}.myworkdayjobs.com/{site}
-  const wdMatch = url.match(/([^./]+)\.(wd\d+)\.myworkdayjobs\.com\/([^?#/][^?#]*)/);
+  const wdMatch = url.match(/^https?:\/\/([a-z0-9][a-z0-9_-]*)\.(wd\d+)\.myworkdayjobs\.com\/([^?#/][^?#]*)/i);
   if (wdMatch) {
     const [, tenant, shard, site] = wdMatch;
     const sitePath = site.replace(/\/$/, '');
     const baseUrl = `https://${tenant}.${shard}.myworkdayjobs.com`;
+    if (!new URL(baseUrl).hostname.toLowerCase().endsWith('.myworkdayjobs.com')) return null;
     return {
       type: 'workday',
       url: `${baseUrl}/wday/cxs/${tenant}/${sitePath}/jobs`,

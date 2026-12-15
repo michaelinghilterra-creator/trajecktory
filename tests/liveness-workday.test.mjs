@@ -56,6 +56,12 @@ check(parseWorkdayUrl('https://contoso.wd1.myworkdayjobs.com/contoso') === null,
   'board / careers-home URL (no /job/) → null (use Playwright)');
 check(parseWorkdayUrl('https://boards.greenhouse.io/acme/jobs/123') === null,
   'non-Workday URL → null');
+check(parseWorkdayUrl('https://localhost\\.wd5.myworkdayjobs.com/x/job/y') === null,
+  'a crafted localhost tenant is rejected');
+check(parseWorkdayUrl('https://2130706433:8443#.wd5.myworkdayjobs.com/x/job/y') === null,
+  'a numeric loopback authority cannot masquerade as a Workday tenant');
+check(parseWorkdayUrl('https://zorblax-2_test.wd5.myworkdayjobs.com/x/job/y_R900001')?.tenant === 'zorblax-2_test',
+  'real tenants may contain digits, hyphens and underscores');
 check(parseWorkdayUrl('') === null && parseWorkdayUrl(null) === null,
   'empty / non-string input → null');
 check(parseWorkdayUrl(

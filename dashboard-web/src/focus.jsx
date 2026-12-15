@@ -638,7 +638,7 @@ function TodoList({ todos, onCreate, onPatch, onDelete }) {
                   <button className={'focus-check' + (t.done ? ' checked' : '')} aria-label={t.done ? 'Mark not done' : 'Mark done'} aria-pressed={t.done} onClick={() => onPatch(t.id, { done: !t.done })}>
                     {t.done ? '✓' : ''}
                   </button>
-                  <div className="todo-row-main" onClick={toggle} style={{ cursor: 'pointer' }}>
+                  <div className="todo-row-main" {...window.tjkPressable(toggle)} style={{ cursor: 'pointer' }}>
                     <span className="todo-text">{t.text}</span>
                     <div className="todo-meta">
                       <span className="todo-prio" style={{ color: pm.color }}>● {pm.label}</span>

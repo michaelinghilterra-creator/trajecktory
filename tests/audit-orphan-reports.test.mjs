@@ -100,9 +100,9 @@ try {
   // (date, reason, prior_num, ...). That row must not be read as a merge drop.
   rpt(9319, 'Quennox Ratchet Works', 'Director, Sundial Audits', 'https://jobs.example.com/quennox/19');
   writeFileSync(join(sb, 'data/merge-drops.tsv'), [
-    'date\treason\tprior_num\tprior_status\tcompany\trole\turl',
-    '2026-07-01\trepost\t9319\tApplied\tQuennox Ratchet Works\tDirector, Sundial Audits\thttps://jobs.example.com/quennox/19',
-    '2026-07-01\t9315\t9301\tAcme\tDirector, Glassblowing Standards\tlower score than existing (3 <= 4)\t1.tsv',
+    'date\treason\tprior_num\tprior_status\tcompany\trole\turl\tdropped_num\tfile',
+    '2030-07-01\trepost\t9319\tApplied\tQuennox Ratchet Works\tDirector, Sundial Audits\thttps://jobs.example.test/quennox/19\t\t',
+    '2030-07-01\tlower score than existing (3 <= 4)\t9301\t\tAcme\tDirector, Glassblowing Standards\t\t9315\t1.tsv',
     '2026-07-01\t9316\t9301\tNotKestrel\tSome Other Role\tlower score than existing (3 <= 4)\t2.tsv',
     '2026-07-01\t9317\t9399\tLapwing\tDirector, Bell Tuning\tlower score than existing (3 <= 4)\t3.tsv',
     '2026-07-01\t9318\t9302\tBorealis\tHead of Herbarium Curation\tconsolidated (existing #9302)\t4.tsv',

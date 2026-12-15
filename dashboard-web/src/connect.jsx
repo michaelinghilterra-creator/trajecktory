@@ -1439,7 +1439,7 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
           const active = channel === ch.id;
           const n = counts[ch.id];
           return (
-            <span key={ch.id} onClick={() => setChannel(ch.id)} style={{
+            <span key={ch.id} {...window.tjkPressable(() => setChannel(ch.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? 'var(--accent)' : 'var(--panel-2)',
               color: active ? '#15101f' : 'var(--text-dim)',
@@ -1458,7 +1458,7 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
           // chips agree: click the green one, get the green rows.
           const cvar = bk.id === 'all' ? 'var(--accent)' : (BOOK_META[bk.id] || {}).cvar || 'var(--accent)';
           return (
-            <span key={bk.id} onClick={() => setBook(bk.id)} style={{
+            <span key={bk.id} {...window.tjkPressable(() => setBook(bk.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? cvar : 'var(--panel-2)',
               color: active ? '#15101f' : 'var(--text-dim)',

@@ -308,6 +308,17 @@ window.FollowupsTab = function FollowupsTab({ onAction, openTaContact, search, a
   const [coldFilter, setColdFilter] = useStateF('all');  // 'all' | 'none' | 'awaiting'
   const [findFor, setFindFor] = useStateF(null);         // { company, role } for the Find-contacts modal
   const [decisionMakerFor, setDecisionMakerFor] = useStateF(null);
+  useEffectF(() => {
+    if (!findFor && !decisionMakerFor) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setFindFor(null);
+        setDecisionMakerFor(null);
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [findFor, decisionMakerFor]);
   // Subview: 'overview' (KPIs), 'warm' (the urgent queue + nav badge), 'cold'
   // ("Applications out": cold portal apps that should not nag daily).
   const [subView, setSubView] = useStateF('overview');
@@ -863,7 +874,7 @@ function FollowupRow({ item, onOpen, onSnooze, onMute, onUnmute, onFind }) {
     ? `${item.taFirst || ''} ${item.taLast || ''}${item.role ? ` · ${item.role}` : ''}`.trim()
     : item.role;
   return (
-    <div className="action-card" onClick={onOpen} style={{ borderColor: item.coachLevel === 'give-up' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.25)', cursor: 'pointer' }}>
+    <div className="action-card" {...window.tjkPressable(onOpen)} style={{ borderColor: item.coachLevel === 'give-up' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.25)', cursor: 'pointer' }}>
       <div className="action-card-row">
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

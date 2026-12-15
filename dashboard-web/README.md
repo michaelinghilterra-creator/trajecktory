@@ -19,6 +19,10 @@ npm start        # builds the UI, then starts the server
 
 Then open the URL shown in the terminal (default `http://localhost:3333`).
 
+The per-start `x-tjk-token` value is shown only in an interactive terminal. Set
+`TJK_PRINT_TOKEN=1` when a non-interactive launcher or CLI session must print it.
+The token is written directly to stdout and is not copied into `logs/server.log`.
+
 Scripts:
 - `npm start` — `node build.mjs` then `node server/index.mjs`
 - `npm run build` — transpile `src/*.jsx` to `src/dist/` (esbuild)

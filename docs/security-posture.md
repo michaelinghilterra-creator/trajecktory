@@ -56,6 +56,9 @@ Change any of these and something real breaks.
 | Deny-list sandbox on the evaluation agent | A booby-trapped job posting talking the agent into editing server code/config/secrets or reading OAuth tokens |
 | Per-contact confirmation before a bounce flip | A forged "undeliverable" quietly removing a real contact from outreach |
 | Secret-pattern scan in the ship gate | A committed API key or token reaching the public repo and the git-archive installer payload |
+| Normalized guarded routes | Case and trailing slashes bypassing token checks on side-effect GETs |
+| Workday tenant and rebuilt-host validation | Crafted Workday URLs causing requests to loopback or another host |
+| Exact loopback origin matching, including port | Another local web app making guarded requests with dashboard cookies |
 
 ## Accepted risks, with reasoning
 

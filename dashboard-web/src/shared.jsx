@@ -1,6 +1,20 @@
 // Shared components: Sidebar, Topbar, pills, drawer, command palette, toasts
 const { useState: useStateS, useEffect: useEffectS, useRef: useRefS, useMemo: useMemoS } = React;
 
+window.tjkPressable = function tjkPressable(onPress) {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: onPress,
+    onKeyDown(event) {
+      if (event.target !== event.currentTarget || event.target.closest('input, button, a')) return;
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      onPress(event);
+    },
+  };
+};
+
 // ---------- User identity (for draft signature blocks) ----------
 // Populated by app.jsx from GET /api/identity so the client bundle hardcodes no
 // name / email / phone. Read lazily at click time; falls back to empty strings
@@ -647,7 +661,7 @@ window.Sidebar = function Sidebar({ tab, setTab, stats, setupState, onDataChange
       <div className="nav-group">
         <div className="nav-label">Navigate</div>
         {items.map(it => (
-          <div key={it.key} className={`nav-item ${tab === it.key ? "active" : ""}`} onClick={() => setTab(it.key)}>
+          <div key={it.key} className={`nav-item ${tab === it.key ? "active" : ""}`} {...window.tjkPressable(() => setTab(it.key))} aria-current={tab === it.key ? 'page' : undefined}>
             <span className="mono" style={{ width: 14, textAlign: "center", color: tab === it.key ? "var(--accent)" : "inherit" }}>{it.icon}</span>
             <span>{it.label}</span>
             {it.badge ? (
@@ -815,7 +829,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
     // ── Advanced (collapsed by default) ─────────────────────────────────────────
     { id: 'merge',     label: 'Merge Tracker',       hint: 'TSVs → applications.md',     type: 'auto',  section: 'advanced' },
     { id: 'verify',    label: 'Verify Actionable',   hint: 'Safety-net dead links',      type: 'auto',  section: 'advanced' },
-    { id: 'health',    label: 'Health Check',        hint: 'Report parser drift',        type: 'auto',  section: 'advanced' },
+    { id: 'health',    label: 'Health Check',        hint: 'Checks your tracker and reports for problems', type: 'auto', section: 'advanced' },
   ];
 
   // Poll an agent job to completion, resilient to the server vanishing mid-run.

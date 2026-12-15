@@ -34,6 +34,7 @@ import { fileURLToPath } from 'url';
 import { parseTrackerLine } from './lib/tracker.mjs';
 import { canonicalUrl, normalizeCompany, urlFromReport, urlForRow } from './lib/identity.mjs';
 import { roleSignature, sameRoleSignature } from './lib/identity.mjs';
+import { parseMergeDrops } from './lib/merge-drops.mjs';
 
 /**
  * Classify every report on disk against the tracker. Pure and read-only.
@@ -104,12 +105,11 @@ export function auditOrphanReports(rootDir) {
   const mergeDrops = new Map();
   const DROPS_LOG = join(rootDir, 'data/merge-drops.tsv');
   if (existsSync(DROPS_LOG)) {
-    for (const line of readFileSync(DROPS_LOG, 'utf-8').split('\n')) {
-      const cols = line.split('\t');
-      if (!/^\d+$/.test(cols[1] || '') || !/^\d+$/.test(cols[2] || '')) continue;
-      const n = Number(cols[1]);
+    for (const row of parseMergeDrops(readFileSync(DROPS_LOG, 'utf-8'))) {
+      if (!/^\d+$/.test(row.droppedNum) || !/^\d+$/.test(row.priorNum)) continue;
+      const n = Number(row.droppedNum);
       if (!mergeDrops.has(n)) mergeDrops.set(n, []);
-      mergeDrops.get(n).push({ keptNum: Number(cols[2]), company: cols[3] || '', reason: cols[5] || '' });
+      mergeDrops.get(n).push({ keptNum: Number(row.priorNum), company: row.company, reason: row.reason });
     }
   }
 

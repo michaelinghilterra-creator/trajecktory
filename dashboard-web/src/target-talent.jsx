@@ -878,7 +878,11 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
   // Pipeline drawer) owns ESC and one keypress doesn't collapse both layers.
   useEffect(() => {
     if (embedded) return;
-    const onKey = e => { if (e.key === "Escape" && !logModal && onClose) onClose(); };
+    const onKey = e => {
+      if (e.key !== "Escape") return;
+      if (logModal) setLogModal(null);
+      else if (onClose) onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, logModal, embedded]);
@@ -1421,7 +1425,7 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
                     <div className="mono" style={{ fontSize: 11, fontWeight: 700, marginBottom: 4, color: "var(--text-mute)" }}>Current draft</div>
                     {draftResult.review?.score != null && (
                       <div>
-                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} onClick={() => setShowOrigDims(s => !s)}>
+                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} {...window.tjkPressable(() => setShowOrigDims(s => !s))}>
                           {draftResult.review.score}/100 <span style={{ fontSize: 10 }}>{showOrigDims ? "▲" : "▼"}</span>
                         </div>
                         {showOrigDims && Array.isArray(draftResult.review.dimensions) && draftResult.review.dimensions.length > 0 && (
@@ -1450,7 +1454,7 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
                     <div className="mono" style={{ fontSize: 11, fontWeight: 700, marginBottom: 4, color: "var(--text-mute)" }}>Proposed rewrite</div>
                     {typeof proposedDraft.newScore === "number" && (
                       <div>
-                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} onClick={() => setShowProposedDims(s => !s)}>
+                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} {...window.tjkPressable(() => setShowProposedDims(s => !s))}>
                           Improved: {Math.round(proposedDraft.newScore)}/100
                           {typeof proposedDraft.originalScore === "number" && (() => {
                             const delta = Math.round(proposedDraft.newScore - proposedDraft.originalScore);
@@ -1630,7 +1634,7 @@ function TTDrawer({ id, onClose, onUpdate }) {
 // ── Reconcile modal ──────────────────────────────────────────────────────────
 function RecRow({ checked, onToggle, av, name, meta, reason, right }) {
   return (
-    <div className={"rec-row" + (checked ? " on" : "")} onClick={onToggle}>
+    <div className={"rec-row" + (checked ? " on" : "")} {...window.tjkPressable(onToggle)}>
       <span style={{ width: 16, height: 16, border: "1.5px solid var(--border-2)", borderRadius: 4, display: "grid", placeItems: "center", background: checked ? "var(--accent)" : "transparent", borderColor: checked ? "var(--accent)" : "var(--border-2)" }}>
         {checked && <TIcon d={TI.check} size={10} style={{ color: "#15101f" }} stroke={3} />}
       </span>
@@ -1864,6 +1868,13 @@ function ReconcileModal({ onClose, onApplied, initialMode, action } = {}) {
   const reloadTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(reloadTimer.current), []);
+  useEffect(() => {
+    const closeOnEscape = event => {
+      if (event.key === 'Escape' && !scanning && !loading) onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [loading, scanning, onClose]);
   const previewUrl = `/api/tt-reconcile/preview?mode=${initialMode}${action ? `&part=${action}` : ""}`;
 
   const absorbDiscoverJob = useCallback(job => {
