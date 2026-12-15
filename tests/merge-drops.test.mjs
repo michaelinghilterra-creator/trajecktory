@@ -1,15 +1,15 @@
 // data/merge-drops.tsv once had two writers with different column orders. Old rows are never
 // rewritten, so the reader must keep understanding both of them beside the current layout.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MERGE_DROPS_HEADER, appendMergeDrops, parseMergeDrops } from '../lib/merge-drops.mjs';
+import { makeSandbox } from './helpers/sandbox.mjs';
 
 let passed = 0, failed = 0;
 const check = (ok, message) => { if (ok) passed++; else { failed++; console.error(`FAIL ${message}`); } };
 
-const dir = mkdtempSync(join(tmpdir(), 'tjk-drops-'));
-try {
+const dir = makeSandbox('drops');
+{
   const file = join(dir, 'merge-drops.tsv');
   writeFileSync(file, [
     'date\treason\tprior_num\tprior_status\tcompany\trole\turl',
@@ -32,8 +32,6 @@ try {
   appendMergeDrops(fresh, []);
   appendMergeDrops(fresh, [{ date: '2030-07-04', reason: 'repost', priorNum: 'batch' }]);
   check(readFileSync(fresh, 'utf8').startsWith(MERGE_DROPS_HEADER), 'a new file starts with the header');
-} finally {
-  rmSync(dir, { recursive: true, force: true });
 }
 console.log(`merge-drops: ${passed} passed, ${failed} failed`);
 process.exit(failed > 0 ? 1 : 0);
