@@ -49,8 +49,7 @@ trajecktory"), do NOT open a browser tab yourself. Start it like this:
   `powershell -ExecutionPolicy Bypass -File ..\launch-trajecktory.ps1`. It uses the bundled
   Node, builds the UI, starts the server on a free port, and opens the dashboard in your
   default browser.
-- **Dev checkout** (no bundled launcher present): run `npm start` from `dashboard-web` for
-  live data (use `npm run dev:demo` only when the user explicitly asks for demo data).
+- **Dev checkout** (no bundled launcher present): run `npm start` from `dashboard-web`.
 
 ## What is trajecktory
 

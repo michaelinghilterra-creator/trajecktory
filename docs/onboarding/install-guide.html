@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>trajecktory install guide</title>
+<link rel="stylesheet" href="guide.css">
+<style>
+.fit { margin: 8px 0 8px; }
+.fit .frame { display: inline-block; max-width: 100%; }
+.fit .shot > img { width: auto; max-width: 100%; max-height: var(--h); }
+.steps { margin: 6px 0 10px; padding-left: 20px; } .steps li { margin: 0 0 6px; padding-left: 4px; }
+.steps li::marker { font-weight: 700; color: var(--brand); }
+.tight { margin: 6px 0 8px; padding-left: 18px; } .tight li { margin: 0 0 4px; }
+.plain { width: 100%; border-collapse: collapse; margin: 6px 0 10px; } .plain th { text-align: left; font-size: 10px; color: var(--muted); border-bottom: 2px solid var(--line); padding: 4px 8px 4px 0; }
+.plain td { border-bottom: 1px solid var(--line); padding: 6px 10px 6px 0; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="inner">
+    <div class="mark"><svg class="dot" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="14" cy="50" r="3.6" fill="#ffffff"/><path d="M14 50 C 27 46 41 35 50 14" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="14" r="7" fill="#ffffff"/></svg><span>trajecktory</span></div>
+    <div style="margin-top:0.5in">
+      <div class="gn">Install guide</div>
+      <div class="title">From nothing to<br>your first<br>scored job</div>
+      <div class="sub">Everything you need to set up Claude, install trajecktory on a Windows PC, and find your first jobs. Pictures for every step. No computer commands to type.</div>
+      <div class="meta"><span class="chip">About 45 minutes</span><span class="chip">Windows 10 or 11</span><span class="chip">No experience needed</span></div>
+      <div class="ver">for trajecktory v5.35.0</div>
+    </div>
+    <div class="foot" style="color:#fff;border-color:rgba(255,255,255,.35)">This is the only guide to print. Once you are set up, the day to day guide is inside the app, under Setup.</div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="kicker">Before you begin</div>
+  <h1 class="h1">What you will do, and what to have ready</h1><p class="lead" style="margin-top:8px"><span class="brand">trajecktory</span> is a private job search dashboard that runs on your own computer. It finds job posts, scores how well each one fits you, helps tailor your resume, and keeps track of everyone you talk to. Claude, an AI assistant, does the reading and thinking. You make every decision.</p>
+  <div class="row"><div class="col card"><div class="kicker">Have these ready</div><ul class="tight"><li>A Windows 10 or 11 PC</li><li>An email address you can check</li><li>A credit or debit card for the Claude Pro plan</li><li>Your resume as a Word or PDF file</li><li>About 45 minutes. You can stop after any step.</li></ul></div><div class="col card"><div class="kicker">The steps</div><ol class="steps"><li>Create a Claude account and turn on Pro</li><li>Install the Claude app</li><li>Install trajecktory and restart your PC</li><li>Open your dashboard and sign in to Claude</li><li>Give it your resume</li><li>Find and score your first jobs</li></ol></div></div>
+  <div class="callout warn"><span class="ic">&#9888;</span><b>The one cost.</b> trajecktory is free. The AI behind it needs a paid Claude plan. <b>Pro</b> is the least expensive that works: $20 a month, or $17 a month if you pay $200 for the year, plus tax. The free Claude plan does not include what trajecktory needs. You can cancel any time.</div>
+  <div class="callout note"><span class="ic">&#9829;</span><b>Two promises.</b> trajecktory never sends an application, an email or a message for you. And your resume, reports and contact lists stay on your computer, except for the text Claude has to read to do its work.</div>
+  <div class="callout tip"><span class="ic">&#9432;</span>If a screen looks a little different from a picture here, that is normal. Websites and apps change their look often. The words to look for will usually be the same.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>1 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up Claude</div>
+  <div class="step"><div class="num">1</div><div class="stext"><h2>Create your Claude account and turn on Pro</h2><div class="sub">An account is just a sign in. If you already have one with a paid plan, skip to Step 2.</div></div></div>
+  <ol class="steps"><li>In your browser, go to <span class="click">claude.com</span>.</li><li>Choose <span class="click">Continue with Google</span>, or type your email and choose <span class="click">Continue with email</span>. If you use email, Claude sends you a message. Open it and follow the link or code.</li><li>Go to <span class="click">claude.com/pricing</span>. Under <b>Pro</b>, click <span class="click">Try Claude</span>, enter your card and confirm.</li></ol>
+  <figure class="fit" style="--h:2.65in"><div class="frame"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">https://claude.com</span></div><div class="shot"><img src="captures/web-claude-home.png" alt=""></div></div><figcaption>The sign up box on claude.com.</figcaption></figure>
+  <figure class="fit" style="--h:2.65in"><div class="frame"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">https://claude.com/pricing</span></div><div class="shot"><img src="captures/web-claude-pricing.png" alt=""></div></div><figcaption>Pro is the second plan. Max and Ultra are for very heavy daily use, so start with Pro.</figcaption></figure>
+  <div class="callout tip"><span class="ic">&#9432;</span>You may see the name <b>Anthropic</b>. That is the company that makes Claude. Use this same account everywhere in this guide.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>2 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up Claude</div>
+  <div class="step"><div class="num">2</div><div class="stext"><h2>Install the Claude app</h2><div class="sub">trajecktory hands a few setup jobs to this app, so it needs to be on your PC.</div></div></div>
+  <ol class="steps"><li>Go to <span class="click">claude.com/download</span> and click <span class="click">Download for Windows</span>.</li><li>Open the file from your Downloads folder and let it install.</li><li>When the app opens, sign in with the same Claude account.</li></ol>
+  <figure class="fit" style="--h:2.1in"><div class="frame"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">https://claude.com/download</span></div><div class="shot"><img src="captures/web-claude-download.png" alt=""></div></div><figcaption>The download page.</figcaption></figure>
+  <h3 class="h2" style="margin:10px 0 6px">Find the Code tab</h3><p>Look at the top of the panel on the left side of the app. Chat, Cowork and <b>Code</b> are side by side. If you only see icons, rest your mouse on one to see its name. You will use <b>Code</b> in Step 5. If it asks you to upgrade, Pro is not active yet, so go back to Step 1.</p>
+  <div class="win" style="max-width:5in"><div class="titlebar"><span>Claude</span><span class="wbtns">&minus; &#9633; &times;</span></div><div class="tabbar"><span class="tab">Chat</span><span class="tab">Cowork</span><span class="tab on">Code</span></div><div class="mockbody small">An illustration. Your app may arrange this a little differently.</div></div>
+  <div class="foot"><span>trajecktory install guide</span><span>3 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Install trajecktory</div>
+  <div class="step"><div class="num">3</div><div class="stext"><h2>Download and run the installer</h2><div class="sub">It is one large file, about 630 MB, because it brings everything with it.</div></div></div>
+  <ol class="steps"><li>Go to <span class="click">github.com/michaelinghilterra-creator/trajecktory/releases</span>.</li><li>Open the newest release that lists a file starting with <b>trajecktory-setup-</b>, and click that file. If the newest release has no such file, its <b>Install</b> section links to the right one.</li><li>Open the file from your Downloads folder and follow the steps on the next page.</li></ol>
+  <div class="stuck"><b>Your browser and Windows will both try to stop you.</b> The installer is safe, but it is not yet signed with a paid certificate, so they do not recognize it.</div>
+  <div class="row"><div class="col card"><b>In the browser</b><p style="margin-top:6px">It may say the file is not commonly downloaded. Open the downloads list, click the three dots beside the file, then <span class="click">Keep</span>. You may have to choose Keep a second time.</p></div><div class="col smartscreen"><div class="ss-head">Windows protected your PC</div><div class="ss-body">Microsoft Defender SmartScreen prevented an unrecognized app from starting.<br><span class="click">More info</span></div><div class="ss-actions"><span class="btn">Don't run</span></div></div></div>
+  <p style="margin-top:8px">On the blue Windows box, click <span class="click">More info</span> first. A <span class="click">Run anyway</span> button then appears.</p>
+  <div class="callout warn"><span class="ic">&#9888;</span>Only download trajecktory from the address above. If you got the file from anywhere else, delete it.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>4 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Install trajecktory</div>
+  <div class="step"><div class="num">3</div><div class="stext"><h2>Click through the setup</h2><div class="sub">Every screen already has the right answer filled in.</div></div></div>
+  <div class="wizard" style="max-width:5.6in"><div class="wz-head"><div class="t">Select Destination Location</div><div class="s">Where should trajecktory be installed?</div></div><div class="wz-body">The suggested folder is in your own user folder. Leave it as it is.<div class="field"><div class="inp">C:\Users\you\trajecktory</div></div></div><div class="wz-foot"><span class="btn">Next</span></div></div>
+  <ol class="steps"><li>Leave the folder as it is and click <span class="click">Next</span>.</li><li>Keep <b>Create a desktop shortcut</b> ticked and click <span class="click">Next</span>, then <span class="click">Install</span>.</li><li>It copies its files and then installs Git for Windows, a free helper that Claude uses. This can take a few minutes.</li><li>On the last screen, untick <b>Launch trajecktory now</b> and click <span class="click">Finish</span>.</li><li><b>Restart your PC.</b></li></ol>
+  <div class="callout warn"><span class="ic">&#9888;</span><b>Do not skip the restart.</b> Programs that are already open cannot see the helper that was just installed. One restart fixes that for good.</div>
+  <div class="callout ok"><span class="ic">&#10003;</span>You do not need an administrator password, and there is nothing to type. Older guides mention a screen asking for an API key. It is gone.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>5 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Open your dashboard</div>
+  <div class="step"><div class="num">4</div><div class="stext"><h2>Start trajecktory</h2><div class="sub">From now on this is all it takes.</div></div></div>
+  <ol class="steps"><li>Double click the <span class="click">trajecktory</span> shortcut on your desktop.</li><li>Wait a few seconds. The dashboard opens in your web browser.</li></ol>
+  <figure class="fit" style="--h:4.1in"><div class="frame"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="url">localhost:3333</span></div><div class="shot"><img src="captures/dash-firstrun-full.png" alt=""></div></div><figcaption>Your first look. It is empty and opens on the Launchpad, which walks you through setup. The number beside Launchpad counts the steps you could still do.</figcaption></figure>
+  <div class="callout tip"><span class="ic">&#9432;</span>The address says <b>localhost</b>. That means this computer, not the internet. Nobody else can open it.</div>
+  <h3 class="h2" style="margin:8px 0 4px">Good to know</h3><ul class="tight"><li><b>Closed the tab?</b> Double click the shortcut again.</li><li><b>Want a different browser?</b> It opens in your default one. Change that in Windows Settings, under Default apps.</li><li><b>Want to stop it?</b> Open the Start menu and choose <b>Stop trajecktory</b>. Nothing is lost.</li></ul>
+  <div class="foot"><span>trajecktory install guide</span><span>6 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Open your dashboard</div>
+  <div class="step"><div class="num">4</div><div class="stext"><h2>Sign in to Claude, inside trajecktory</h2><div class="sub">The Claude app and trajecktory each need to know who you are. You do this once.</div></div></div>
+  <div class="row"><div class="col" style="flex:0 0 2.5in"><figure class="fit" style="--h:4.6in"><div class="frame"><div class="shot"><img src="captures/shell-workflow-signin.png" alt=""></div></div><figcaption>The Workflow panel, at the bottom of the menu.</figcaption></figure></div><div class="col"><ol class="steps"><li>In the <b>Workflow</b> panel on the left, click <span class="click">Sign in to Claude</span>.</li><li>A black window opens, and then your browser. If the browser asks, choose the same Claude account.</li><li>Click <span class="click">Authorize</span>.</li><li>Go back to the black window. When it says <b>Login successful</b>, close it.</li><li>Click on the dashboard. The button now reads <b>&#10003; Signed in to Claude</b>.</li></ol><div class="term"><div class="tt">Sign in to Claude</div><div class="tb">Opening browser to sign in...<br><span class="muted2">If the browser shows a code, paste it here.</span><br>Login successful.</div></div><p class="small" style="margin-top:6px">An illustration. The exact words may differ.</p></div></div>
+  <div class="callout warn"><span class="ic">&#9888;</span><b>If you see "Folder not trusted by Claude Code"</b>, click <span class="click">Trust this folder</span>. Until you do, Claude is not allowed to read web pages, and searches finish in seconds with nothing found.</div>
+  <div class="callout tip"><span class="ic">&#9432;</span>A sign in lasts weeks, not forever. If a step later says it <b>failed to authenticate</b>, click <span class="click">Sign in again</span> in the same place.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>7 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up your search</div>
+  <div class="step"><div class="num">5</div><div class="stext"><h2>The Launchpad, and the one step you must do</h2><div class="sub">Steps are listed on the left. Only your resume is required. Everything else makes your results sharper.</div></div></div>
+  <figure class="fit" style="--h:5.9in"><div class="frame"><div class="shot"><img src="captures/lp-preflight.png" alt=""></div></div><figcaption>Preflight check runs by itself. Amber lines are things you have not added yet, which is normal on day one.</figcaption></figure>
+  <ul class="tight"><li>Each step shows how much it matters: Required, Recommended, Later or Optional.</li><li>The step to do next is outlined in green.</li><li>You can change any answer later. Setup never touches your applications or reports.</li></ul>
+  <div class="callout ok"><span class="ic">&#10003;</span><b>You do not have to finish setup to start.</b> Once your resume is in, you can go and score real jobs. Most people get more out of the other steps after they have seen a few scores.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>8 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up your search</div>
+  <div class="step"><div class="num">5</div><div class="stext"><h2>How to hand a job to Claude</h2><div class="sub">Some steps need Claude to read and write for you. They all work the same way, so you only learn this once.</div></div></div>
+  <ol class="steps"><li>On a Launchpad step, click <span class="click">Hand off to my Claude Code</span>. The instructions are copied for you.</li><li>Open the Claude app and click <b>Code</b>.</li><li>The first time only, choose your folder. Under the message box, open the first menu and pick the entry under <b>Local</b>. Then open the folder menu beside it, choose <span class="click">Open folder</span>, and pick this folder: <b>C:\Users\you\trajecktory\trajecktory</b>. Swap <b>you</b> for your Windows name. Yes, the name appears twice.</li><li>If it asks whether you trust the folder, say yes.</li><li>Click in the message box, press <b>Ctrl+V</b> to paste, and press <b>Enter</b>.</li><li>Claude shows you each change before it makes it. Accept the ones that look right, and answer any question it asks.</li><li>Go back to the dashboard. The step ticks itself off. If it does not, click <span class="click">Check if it saved</span>.</li></ol>
+  <figure class="fit" style="--h:3.9in"><div class="frame"><div class="shot"><img src="captures/lp-edge-handoff.png" alt=""></div></div><figcaption>A handoff in progress. The box holds the instructions, already copied.</figcaption></figure>
+  <div class="callout warn"><span class="ic">&#9888;</span><b>If it says it is not saved yet</b>, Claude is almost always waiting for an answer. Go back to the Code tab, answer the question, and let it finish.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>9 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up your search</div>
+  <div class="step"><div class="num">5</div><div class="stext"><h2>Give it your resume</h2><div class="sub">Every score is measured against your resume, so this comes first.</div></div></div>
+  <ol class="steps"><li>Click <span class="click">Your resume</span> in the list.</li><li>Drag your Word or PDF file onto the box, or click <span class="click">browse your desktop</span>. A Word file is best, because it also becomes the master your tailored resumes are built from.</li><li>Hand the copied instructions to Claude, as on the last page. It reads your resume and drafts your identity, target roles, strengths and location too.</li><li>Come back to the dashboard.</li></ol>
+  <figure class="fit" style="--h:3.1in"><div class="frame"><div class="shot"><img src="captures/lp-cv.png" alt=""></div></div><figcaption>The resume step. You can also paste the text or use a LinkedIn address.</figcaption></figure>
+  <figure class="fit" style="--h:1.75in"><div class="frame"><div class="shot"><img src="captures/lp-started.png" alt=""></div></div><figcaption>The green bar means you are ready. Click Start using it, or carry on with the next page.</figcaption></figure>
+  <div class="foot"><span>trajecktory install guide</span><span>10 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Set up your search</div>
+  <div class="step"><div class="num">5</div><div class="stext"><h2>The steps that sharpen your results</h2><div class="sub">Do these now or come back next week. Each one takes a few minutes.</div></div></div>
+  <table class="plain"><tr><th>Step</th><th>What it is for</th><th></th></tr><tr><td><b>Identity &amp; Links</b></td><td>Your name, email and links, stamped on every resume. You also get one click copying when you fill in forms.</td><td class="small">You type</td></tr><tr><td><b>Roles &amp; Seniority</b></td><td>The titles and levels to search for. Use <b>Preview what this finds</b> before you spend time tuning.</td><td class="small">Changes what you see</td></tr><tr><td><b>Your edge</b></td><td>Your strengths and the proof behind them. Of the optional steps, this one moves scores the most.</td><td class="small">Affects scores</td></tr><tr><td><b>Compensation</b></td><td>Your target range, and the lowest number you would accept. Pay is shown beside the score. It lowers the score only when a job pays under your lowest number.</td><td class="small">Affects scores</td></tr><tr><td><b>Location &amp; Policy</b></td><td>Where you will and will not work. Tick every arrangement you would accept, because anything you leave out is filtered away. Commutes here are in minutes.</td><td class="small">Changes what you see</td></tr><tr><td><b>Evaluation tuning</b></td><td>Your priorities and deal breakers. Easier once you have seen a few scores you disagree with.</td><td class="small">Later</td></tr><tr><td><b>Companies to track</b></td><td>Who to check for jobs. You start with 123 employers across 15 industries. Replace them with your own over time.</td><td class="small">Changes what you see</td></tr><tr><td><b>Output locations</b></td><td>Where resumes and interview notes are saved. The defaults are fine.</td><td class="small">Optional</td></tr><tr><td><b>Health check</b></td><td>A last look that everything is in order.</td><td class="small">Verify</td></tr></table>
+  <figure class="fit" style="--h:3.1in"><div class="frame"><div class="shot"><img src="captures/lp-location.png" alt=""></div></div><figcaption>Location and policy. Tick every way of working you would say yes to.</figcaption></figure>
+  <div class="callout tip"><span class="ic">&#9432;</span>Below the steps are <b>Optional boosters</b>: Gmail replies, an API key, import of past applications and more. You do not need any of them to start.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>11 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">Find your first jobs</div>
+  <div class="step"><div class="num">6</div><div class="stext"><h2>Run the workflow</h2><div class="sub">The Workflow panel runs from top to bottom. Click a step, let it finish, then click the next.</div></div></div>
+  <div class="row"><div class="col" style="flex:0 0 2.35in"><figure class="fit" style="--h:4.4in"><div class="frame"><div class="shot"><img src="captures/shell-workflow-default.png" alt=""></div></div><figcaption>Signed in and ready.</figcaption></figure></div><div class="col"><ol class="steps"><li><b>API Scan.</b> Free. Reads the job boards of the companies you track. The first run takes a few minutes.</li><li><b>Agent Scan.</b> Optional. Claude searches the web for jobs the boards miss.</li><li><b>Liveness Gate.</b> Free. Flags jobs that look closed and sets aside repeats.</li><li><b>Evaluate.</b> Claude reads each job against your resume and writes a full report. It asks before it starts and tells you how many.</li></ol><p>Found a job yourself? Paste its link into <b>Paste a JD</b> and click Evaluate.</p><p>When Evaluate finishes, your scored jobs are in the <b>Pipeline</b> tab, under <b>Roles</b>. Click one to open its report.</p></div></div>
+  <div class="row"><div class="col card"><b>What the score means</b><ul class="tight"><li><b>4.5 and up:</b> strong match</li><li><b>4.0 to 4.4:</b> good, worth applying</li><li><b>3.5 to 3.9:</b> only with a specific reason</li><li><b>Below 3.5:</b> not recommended</li></ul></div><div class="col card"><b>"0 new" is usually correct</b><p style="margin-top:6px">A scan skips jobs with the wrong title, jobs too far away and jobs you have already seen. To see more, widen your roles or add companies in Setup.</p></div></div>
+  <div class="callout tip"><span class="ic">&#9432;</span><b>Evaluate uses your Claude plan.</b> If it says you reached a limit, wait a few hours and run it again. It picks up where it stopped.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>12 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">You are set up</div>
+  <h1 class="h1">What to do next</h1><p class="lead" style="margin-top:8px">That is the whole installation. The rest is learning your way around, and the app teaches you that itself.</p>
+  <div class="callout ok"><span class="ic">&#128214;</span><b>Open Setup, then Day-to-day guide.</b> It is an illustrated manual inside the app, one chapter for each tab. It covers your daily routine, reading a report, what each button does, follow-ups, interviews and controlling what you spend. It updates along with the app.</div>
+  <figure class="fit" style="--h:4.6in"><div class="frame"><div class="shot"><img src="captures/set-guide.png" alt=""></div></div><figcaption>The Day-to-day guide, inside Setup.</figcaption></figure>
+  <h3 class="h2" style="margin:8px 0 4px">Keeping it up to date</h3><p>When a new version is ready, a bar appears across the top of the dashboard. Click <span class="click">Update now</span>. It downloads, restarts and reloads by itself. Your resume, jobs, reports and contacts are not touched.</p>
+  <figure class="fit" style="--h:0.6in"><div class="frame"><div class="shot"><img src="captures/shell-update-banner.png" alt=""></div></div><figcaption>The update bar.</figcaption></figure>
+  <div class="callout tip"><span class="ic">&#9432;</span>Once in a while the bar asks for a fresh installer instead. Download the newest <b>trajecktory-setup-</b> file, as in Step 3, and run it over the old one. Your data is kept.</div>
+  <div class="foot"><span>trajecktory install guide</span><span>13 / 14</span></div>
+</section>
+
+<section class="page">
+  <div class="kicker">If something goes wrong</div>
+  <h1 class="h1">Quick fixes</h1><p class="lead" style="margin-top:8px">None of these mean you broke anything.</p>
+  <table class="plain"><tr><th>What you see</th><th>What to do</th></tr><tr><td><b>Windows protected your PC</b></td><td>Click <b>More info</b>, then <b>Run anyway</b>.</td></tr><tr><td><b>The dashboard does not open</b></td><td>Double click the shortcut again and give it half a minute. If it still does not open, restart your PC and try once more.</td></tr><tr><td><b>"Git is required" in the Claude app</b></td><td>Restart your PC. The installer added Git, but the app was already open.</td></tr><tr><td><b>Code asks you to upgrade</b></td><td>Your Pro plan is not active on this account. See Step 1.</td></tr><tr><td><b>"Failed to authenticate" or 401</b></td><td>Your sign in expired. Click <b>Sign in again</b> in the Workflow panel.</td></tr><tr><td><b>A scan finishes in seconds and finds nothing</b></td><td>Look for <b>Trust this folder</b> in the Workflow panel and click it.</td></tr><tr><td><b>A Launchpad step will not tick</b></td><td>Claude is waiting for an answer in the Code tab. Answer it and let it finish.</td></tr><tr><td><b>A usage limit message</b></td><td>You reached your Claude plan limit for now. Wait a few hours.</td></tr><tr><td><b>"Couldn't read" jobs</b></td><td>Some sites block automatic reading. Open the job and paste its text into <b>Paste a JD</b>.</td></tr><tr><td><b>You want to remove trajecktory</b></td><td>Windows Settings, Apps. It asks whether to delete your job search data too. Choose <b>No</b> to keep it.</td></tr></table>
+  <h3 class="h2" style="margin:12px 0 4px">Asking for help</h3><p>Open the Claude app, choose <b>Code</b> with your trajecktory folder, and describe the problem in your own words. It can read the app's own logs. You can also ask a question at <span class="click">github.com/michaelinghilterra-creator/trajecktory</span>, under Discussions. Do not post your resume, your contacts or any key.</p>
+  <h3 class="h2" style="margin:12px 0 4px">About the optional API key</h3><p>trajecktory runs fully on your Claude plan. An Anthropic API key is a separate, pay as you go way to run it, from <span class="click">platform.claude.com</span>. Most people never need one. If you add one later, it goes in Setup, under Optional boosters, API keys.</p>
+  <div class="foot"><span>trajecktory install guide</span><span>14 / 14</span></div>
+</section>
+
+</body>
+</html>

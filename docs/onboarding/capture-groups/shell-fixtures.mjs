@@ -117,7 +117,7 @@ export function searchResponse(q) {
 
 // Update banner
 export const UPDATE_AVAILABLE = {
-  status: 'update-available', local: '5.5.6', remote: '5.6.0', requiresReinstall: false,
+  status: 'update-available', local: '5.34.7', remote: '5.35.0', requiresReinstall: false,
   releaseNotes: {
     sections: [
       { heading: 'New', items: [

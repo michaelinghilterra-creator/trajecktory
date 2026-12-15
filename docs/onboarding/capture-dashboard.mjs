@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * capture-dashboard.mjs — auto-capture the trajecktory dashboard + Launchpad for
- * the onboarding guide (Guide 2). PII-safe by construction:
+ * the onboarding guide (the install guide). PII-safe by construction:
  *
  *   - Demo mode was removed (2026-06-29), so there is no synthetic data set to
  *     boot into. Instead every data-bearing endpoint the captured views touch is
@@ -11,7 +11,7 @@
  *   - Captured views: the sidebar Workflow (default Claude-plan flow), the Setup
  *     Launchpad in all three states (first-run, resume-in, ready), the Models &
  *     cost booster, the Tell Me About Yourself pitch builder, the Today and
- *     Interview tabs, and the Guide 3 set (Pipeline, the report drawer including
+ *     Interview tabs, and the day-to-day guide set (Pipeline, the report drawer including
  *     the Posting tab and the score explainer, and the outreach tabs).
  *
  * A note on adding captures: every data-bearing endpoint a new view touches must
@@ -72,7 +72,7 @@ const STATE_GALLERY = {
 };
 // Resume in, nothing else done. This is the ONLY state that renders the green
 // "You are ready to use trajecktory." banner and the "N/8 sharpened" meter,
-// because both are gated on canStart && !allReady (launchpad.jsx). Guide 2's
+// because both are gated on canStart && !allReady (launchpad.jsx). the install guide's
 // whole time-to-value argument rests on that screen, and neither of the two
 // states above can produce it: firstrun has no resume, ready has nothing left
 // to sharpen.
@@ -257,7 +257,7 @@ const IDENTITY = {
   portfolio: 'https://example.com', github: '', certifications: [],
 };
 
-// ---- Guide 3: one invented search, used by every data-bearing screen ---------
+// ---- day-to-day guide: one invented search, used by every data-bearing screen ---------
 // Pipeline, Insights, Follow-Ups and Analytics are all derived from the tracker,
 // so there is exactly ONE application fixture and every page renders from it.
 // That is what makes the guide read as a single continuous story rather than a
@@ -1156,7 +1156,7 @@ async function main() {
   } catch (e) { console.log('  pitch skip:', e.message); }
 
   // ---- Phase A2: resume in, nothing else done ------------------------------
-  // The single most important screen in Guide 2. It is the moment the product
+  // The single most important screen in the install guide. It is the moment the product
   // says "you can stop setting up and go get a score", and until now no capture
   // could reach it, because the two states above are all-empty and all-complete.
   // Shows the green "You are ready to use trajecktory." banner, the Start using
@@ -1207,7 +1207,7 @@ async function main() {
     await page.waitForTimeout(800);
     await shotContentTight(page, 'today-tab');
 
-    // Guide 3 page 1 is the map of the app, so it needs the whole window with the
+    // The day-to-day guide is the map of the app, so it needs the whole window with the
     // sidebar and its badges, in the state a set-up user actually sees.
     await page.screenshot({ path: resolve(OUT, 'g3-map.png'),
       clip: { x: 0, y: 0, width: VIEWPORT.width, height: 660 } });
@@ -1218,7 +1218,7 @@ async function main() {
     await shotContentTight(page, 'g3-today-schedule', 640);
   } catch (e) { console.log('  today skip:', e.message); }
 
-  // ---- Guide 3 captures -----------------------------------------------------
+  // ---- day-to-day guide captures -----------------------------------------------------
   // Every one of these renders from the single APPS fixture above.
   try {
     await page.reload({ waitUntil: 'networkidle' });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * capture-guide.mjs: capture every tab and sub-tab of the dashboard for the
- * day-to-day guides (the in-app guide and docs/onboarding/guide3.html) and the
+ * guides (the in-app day-to-day guide and docs/onboarding/install-guide.html) and the
  * README gallery, using Playwright at 2x.
  *
  * ZERO-PII SETUP (read before running):

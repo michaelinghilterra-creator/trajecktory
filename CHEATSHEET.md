@@ -1,5 +1,5 @@
 # trajecktory Cheat Sheet
-*Last updated: May 2026*
+*Last updated: December 2026*
 
 ---
 
@@ -19,8 +19,8 @@
 | Command | ELI5 |
 |---------|------|
 | `/trajecktory` | Show the full command menu |
-| `/trajecktory {paste JD or URL}` | **The big one.** Paste a job description or URL and Claude evaluates it, scores it, writes the report, generates a tailored CV PDF, and adds it to your tracker — all in one shot |
-| `/trajecktory oferta` | Same evaluation as above but no auto-PDF. Use when you just want the score and report first |
+| `/trajecktory {paste JD or URL}` | **The big one.** Paste a job description or URL and Claude evaluates it, scores it, writes the report, tailors a Word resume, and adds it to your tracker, all in one shot |
+| `/trajecktory oferta` | Same evaluation as above, without the resume. Use when you just want the score and report first |
 | `/trajecktory ofertas` | Compare two or more job offers side by side and rank them |
 | `/trajecktory pipeline` | Process everything sitting in your `data/pipeline.md` inbox (URLs that the scanner found) |
 | `/trajecktory batch` | Evaluate a big pile of jobs in parallel using background workers |
@@ -49,8 +49,10 @@
 
 | Command | ELI5 |
 |---------|------|
-| `/trajecktory pdf` | Regenerate your CV PDF without evaluating anything |
+| `/trajecktory pdf` | The older HTML to PDF resume flow. `/trajecktory docx` is the current one |
 | `/trajecktory training` | Evaluate whether a course or certification is worth your time for your target roles |
+| `/trajecktory docx` | Tailor your Word resume to one role. `docx-light` changes only the title, keywords, summary and skills |
+| `/trajecktory runsheet` | Compile the live "click a cue" board for one interview round |
 | `/trajecktory project` | Evaluate a portfolio project idea — will it actually help your job search? |
 
 ---
@@ -83,6 +85,7 @@ node verify-pipeline.mjs             # Health check — finds broken links, miss
 ```powershell
 node doctor.mjs                      # Full system health check — tells you if anything is broken
 node check-liveness.mjs              # Check if job postings in your pipeline are still active
+node health-check.mjs                # Check reports, scores and tracker agree; names what to fix
 node analyze-patterns.mjs            # Pattern analysis (same as /trajecktory patterns but raw JSON)
 node followup-cadence.mjs            # Follow-up calculator (same as /trajecktory followup but raw JSON)
 ```
@@ -110,7 +113,7 @@ $env:ALLOW_PAGE_OVERFLOW=1; node generate-pdf.mjs input.html output/name.pdf
 ## The Recommended Scan Workflow
 
 ```
-1. node scan.mjs              ← Free. Hits Greenhouse/Ashby/Lever APIs directly.
+1. node scan.mjs              ← Free. Reads Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Workable and BambooHR.
 2. /trajecktory scan           ← Claude + WebSearch. Covers companies scan.mjs can't reach.
 3. /trajecktory pipeline       ← Evaluate everything that landed in pipeline.md.
 ```
@@ -121,7 +124,7 @@ Always run `node scan.mjs` before `/trajecktory scan` — free before paid.
 
 ## Dashboards
 
-### Live Web Dashboard (new)
+### Live Web Dashboard
 A browser-based dashboard showing your tracker, pipeline, and stats.
 
 ```powershell
@@ -154,9 +157,9 @@ Then open your browser and go to the URL shown in the terminal (typically `http:
 |--------|---------|
 | `Evaluated` | Report done, haven't decided yet |
 | `Applied` | Application submitted |
-| `Responded` | Company got back to you |
-| `Interview` | In the interview process |
+| `Phone Screen` | Recruiter screen |
+| `1st Interview`, `2nd Interview`, `3rd Interview` | Interview rounds |
 | `Offer` | Offer received |
 | `Rejected` | They said no |
-| `Discarded` | You said no (or posting closed) |
-| `SKIP` | Doesn't fit — don't apply |
+| `Passed` | You are out, with the reason beside it: skipped, not a fit, posting closed and so on |
+| `No Response` | They never answered |

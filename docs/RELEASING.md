@@ -127,9 +127,16 @@ here, guard it too, or it will be the next one missed.
       **After shipping one**, two pointers go stale immediately and neither is
       checked: the `New install?` paragraph in the release body must point at the
       attached `.exe` instead of an older release (see
-      [The Install (Windows) block](#the-install-windows-block)), and the guides
-      in `docs/onboarding/` name the installer filename, cover version and
-      download size.
+      [The Install (Windows) block](#the-install-windows-block)), and the install
+      guide names the version on its cover and the download size in Step 3. Update
+      both in `docs/onboarding/install-guide.html`, render it, and attach the PDF
+      beside the `.exe`. It is the only PDF guide; day to day help is in the app:
+
+      ```bash
+      node docs/onboarding/preview-pages.mjs docs/onboarding/install-guide.html --check
+      node docs/onboarding/render-pdf.mjs docs/onboarding/install-guide.html trajecktory-install-guide.pdf
+      gh release upload vX.Y.Z trajecktory-install-guide.pdf
+      ```
 
 ## Each release — the commands
 

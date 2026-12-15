@@ -1,4 +1,4 @@
-/* guide.css, shared print styles for the trajecktory onboarding guides.
+/* guide.css, print styles for the trajecktory install guide.
    US Letter, warm and reassuring, built for a non-technical reader.
    Brand is always lowercase "trajecktory". No em dashes anywhere. */
 
@@ -345,7 +345,7 @@ figcaption { font-size: 10px; color: var(--muted); margin-top: 5px; line-height:
 }
 .foot .b { font-weight: 700; color: var(--brand); }
 
-/* compact launchpad step blocks (Guide 2) */
+/* compact launchpad step blocks (install guide) */
 .lpstep { margin-bottom: 9px; }
 .lphead { display: flex; align-items: center; gap: 9px; margin: 2px 0 4px; }
 .lphead .lpn { width: 24px; height: 24px; border-radius: 7px; background: var(--brand); color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }

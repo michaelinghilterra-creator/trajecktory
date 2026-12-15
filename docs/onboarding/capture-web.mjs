@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * capture-web.mjs — capture the public web pages used in Guide 1 (Claude setup).
- * These are public, unauthenticated pages: the Claude site and the Git for
- * Windows download page. Account creation, payment, and the Claude Desktop app
+ * capture-web.mjs — capture the public web pages used in the install guide.
+ * These are public, unauthenticated pages of the Claude site. Account creation, payment, and the Claude Desktop app
  * itself are user-specific or external and are handled as illustrations or
  * placeholders in the guide, not captured here.
  *
@@ -32,14 +31,13 @@ const SCALE = 2;
 // image box, so changing a `crop` value INVALIDATES every ring on that figure and
 // they must be re-measured against the new image.
 const TARGETS = [
-  { name: 'web-claude-home', url: 'https://claude.com/', full: false },
+    // Left half only: the sign up box. The right half is a marketing photo.
+  { name: 'web-claude-home', url: 'https://claude.com/', full: false, crop: 0.82, cropWidth: 0.47 },
   { name: 'web-claude-pricing', url: 'https://claude.com/pricing', full: false },
-  // Guide 1 page 4/8 only uses the hero and the two download buttons. Capturing
+  // The guide only uses the hero and the two download buttons. Capturing
   // the full viewport also pulled in the "Get started" section, which overflowed
   // the page and cut off the SmartScreen illustration below it.
   { name: 'web-claude-download', url: 'https://claude.com/download', full: false, crop: 0.58 },
-  { name: 'web-git-download', url: 'https://git-scm.com/downloads/win', full: false },
-  { name: 'web-gitforwindows', url: 'https://gitforwindows.org/', full: false },
 ];
 
 async function main() {
@@ -64,7 +62,7 @@ async function main() {
       // clip is in CSS pixels; deviceScaleFactor still applies, so a 0.58 crop of
       // a 1366x900 viewport at scale 2 writes 2732x1044.
       const clip = t.crop
-        ? { x: 0, y: 0, width: VIEWPORT.width, height: Math.round(VIEWPORT.height * t.crop) }
+        ? { x: 0, y: 0, width: Math.round(VIEWPORT.width * (t.cropWidth || 1)), height: Math.round(VIEWPORT.height * t.crop) }
         : undefined;
       await page.screenshot({ path: resolve(OUT, `${t.name}.png`), fullPage: !!t.full, clip });
       console.log('  saved', t.name + '.png' + (t.crop ? ` (top ${Math.round(t.crop * 100)}%)` : ''));

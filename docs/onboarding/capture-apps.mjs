@@ -28,7 +28,7 @@ const EXTRA = [
   ['Dunder Paper Co',     'Manager, Sales Operations',         3.3, 'No Response',   'Applied',       'SalesOps',  'Distribution',  'Lever',      '$110,000 - $130,000', 'Manager',  'Onsite', '2026-07-01', true],
   ['Wernham Group',       'Director, Business Operations',     3.7, 'Applied',       'Applied',       'Strategy',  'Services',      'Website',    '$145,000 - $170,000', 'Director', 'Hybrid', '2026-07-03', true],
   ['Gringotts Capital',   'Head of Revenue Operations',        4.3, 'Phone Screen',  'Phone Screen',  'RevOps',    'Fintech',       'Greenhouse', '$190,000 - $220,000', 'Director', 'Remote', '2026-07-05', true],
-  ['Vandelay Industries', 'RevOps Manager',                    3.2, 'Not a Fit',     'Evaluated',     'RevOps',    'Import/Export', 'Lever',      '$105,000 - $125,000', 'Manager',  'Onsite', '2026-07-07', false],
+  ['Vandelay Industries', 'RevOps Manager',                    3.2, 'Passed',        'Evaluated',     'RevOps',    'Import/Export', 'Lever',      '$105,000 - $125,000', 'Manager',  'Onsite', '2026-07-07', false],
   ['Bluth Company',       'Director, Sales Strategy',          3.6, 'Evaluated',     'Evaluated',     'Strategy',  'Real estate',   'Ashby',      '$140,000 - $165,000', 'Director', 'Hybrid', '2026-07-09', false],
   ['Sterling Analytics',  'VP, Revenue Operations',            4.4, 'Applied',       'Applied',       'RevOps',    'Media',         'Greenhouse', '$195,000 - $230,000', 'VP',       'Remote', '2026-07-15', true],
   ['Pendant Publishing',  'Sr. Manager, Sales Analytics',      3.4, 'Evaluated',     'Evaluated',     'Analytics', 'Media',         'Website',    'Not Stated',          'Manager',  'Remote', '2026-07-12', false],
@@ -37,7 +37,7 @@ const EXTRA = [
   ['Rekall Travel',       'Head of Strategy and Operations',   3.1, 'Evaluated',     'Evaluated',     'Strategy',  'Travel',        'Ashby',      '$130,000 - $155,000', 'Director', 'Onsite', '2026-07-15', false],
   ['Monsters Energy',     'Director, Revenue Analytics',       4.1, 'Evaluated',     'Evaluated',     'Analytics', 'Energy',        'Greenhouse', '$170,000 - $200,000', 'Director', 'Remote', '2026-07-16', false],
   ['Planet Express',      'VP, Customer Operations',           3.8, 'Applied',       'Applied',       'Strategy',  'Logistics',     'Lever',      '$185,000 - $215,000', 'VP',       'Hybrid', '2026-07-20', true],
-  ['Los Alamos Ventures', 'RevOps Lead',                       2.9, 'Not a Fit',     'Evaluated',     'RevOps',    'Venture',       'Website',    '$115,000 - $135,000', 'Manager',  'Onsite', '2026-07-18', false],
+  ['Los Alamos Ventures', 'RevOps Lead',                       2.9, 'Passed',        'Evaluated',     'RevOps',    'Venture',       'Website',    '$115,000 - $135,000', 'Manager',  'Onsite', '2026-07-18', false],
 ];
 
 // The Source column records how a role was found, not the job board it sits on:
@@ -55,6 +55,7 @@ const RAW_APPS = [
       url: `https://jobs.example.com/${slug(company)}-${slug(role)}`,
       report: `reports/${id}-${slug(company)}-${date}.md`,
       resume: applied ? 'trajecktory' : '', seniority, remote, reached,
+      ...(status === 'Passed' ? { passedReason: 'not_a_fit' } : {}),
     };
   }),
 ];

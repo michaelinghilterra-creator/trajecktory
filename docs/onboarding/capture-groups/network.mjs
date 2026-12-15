@@ -188,16 +188,23 @@ export async function capture({ page }) {
   await page.waitForTimeout(700);
   await shotEl(page, '[data-cap="draft"]', 'net-followups-draft');
 
-  // Held rows: reveal them with Show anyway.
-  const heldBar = page.locator('div.dim:has(button:text-is("Show anyway"))').first();
-  await shotBoxes(page, 'net-followups-held-collapsed', [heldBar], 10);
-  await btn(heldBar, 'Show anyway').click();
+  // Held rows: the collapsed list under the queue, then opened.
+  const heldBar = page.locator('button', { hasText: 'Held for now (' }).first();
+  await heldBar.scrollIntoViewIfNeeded();
+  await heldBar.click();
   await page.waitForTimeout(600);
-  const heldBar2 = page.locator('div.dim:has(button:text-is("Hide them"))').first();
   const lucan = await tagCard(page, 'Lucan Fairweather', 'held-last');
-  await shotBoxes(page, 'net-followups-held', [heldBar2, lucan], 12);
-  await btn(heldBar2, 'Hide them').click();
+  await shotBoxes(page, 'net-followups-held', [heldBar, lucan], 12);
+  await heldBar.click();
   await page.waitForTimeout(400);
+
+  // Done for now: the restore list.
+  const doneBar = page.locator('button', { hasText: 'Done for now (' }).first();
+  await doneBar.click();
+  await page.waitForTimeout(400);
+  await shotBoxes(page, 'net-followups-done-for-now', [doneBar, page.locator('button:text-is("Restore")').first()], 14);
+  await doneBar.click();
+  await page.waitForTimeout(300);
 
   // Reconcile LinkedIn sent invites: the paste box, opened.
   await btn(page.locator('body'), 'Reconcile LinkedIn sent invites').click();

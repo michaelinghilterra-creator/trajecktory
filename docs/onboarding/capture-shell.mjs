@@ -10,7 +10,7 @@ import { json, state } from './capture-lib.mjs';
 import { FIXTURES as F } from './capture-dashboard.mjs';
 import { APPS, corePayload } from './capture-apps.mjs';
 
-export const VERSION = '5.5.6';
+export const VERSION = '5.35.0';
 
 export { APPS };
 
@@ -29,6 +29,21 @@ export async function installShell(page) {
   await page.route('**/api/metrics/core', (r) => json(r, corePayload()));
   await page.route('**/api/pipeline/inbox', (r) => json(r, { pending: [], gated: [], done: [], counts: { pending: 0, gated: 0, done: 0 } }));
   await page.route('**/api/setup/state', (r) => json(r, SETUP_STATE()));
+
+  // Discovery views and the per-company people lookups the drawer, Review and Follow-ups make
+  await page.route('**/api/people/by-company/**', (r) => json(r, { people: [] }));
+  await page.route('**/api/sourcer-watch/dates', (r) => json(r, { configured: false, dates: [] }));
+  await page.route('**/api/scan-coverage/summary', (r) => json(r, {
+    available: true, total: 123, healthy: 118,
+    counts: { not_found: 2, error: 1, paused: 1, quiet: 1, no_feed: 0 },
+    problems: [
+      { key: 'a', name: 'Zorblax Widgetry', ats: 'greenhouse', problem: 'not_found', lastFound: '2026-06-30' },
+      { key: 'b', name: 'Quennox Ratchet Works', ats: 'ashby', problem: 'not_found', lastFound: '2026-07-02' },
+      { key: 'c', name: 'Veltrix Gearworks', ats: 'lever', problem: 'error', lastFound: '2026-07-19' },
+      { key: 'd', name: 'Vantrix Sprocketry', ats: 'workday', problem: 'paused', lastFound: '2026-07-21' },
+      { key: 'e', name: 'Planet Express', ats: 'greenhouse', problem: 'quiet', lastFound: '2026-04-11' },
+    ],
+  }));
 
   // Sidebar Workflow panel
   await page.route('**/api/pipeline/pending', (r) => json(r, { pending: empty() ? 0 : 7 }));
