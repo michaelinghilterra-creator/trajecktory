@@ -188,7 +188,7 @@ Write-Host "npm ci (dashboard-web, incl. dev for esbuild build.mjs) ..."
 
 # ── 5. Bundle Claude Code into the portable Node (eval/scan run on it) ─────────
 # Installs claude + claude.cmd under payload\node so it is on PATH at runtime.
-# The user authenticates it once with `claude login` (their own Pro account).
+# The user authenticates it once with `claude auth login` (their own Pro account).
 #
 # Pinned, like Node and Git above. Unpinned, every build took whatever npm called
 # latest that day, so two builds of the same tag could differ in size and

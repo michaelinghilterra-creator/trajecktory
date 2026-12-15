@@ -18,9 +18,23 @@
 // Aligned to the model ids the codebase already uses (resolveModelId below).
 export const PRICING = {
   haiku:  { in: 1.00, out: 5.00 },   // claude-haiku-4-5
-  sonnet: { in: 3.00, out: 15.00 },  // claude-sonnet-4-6 / claude-sonnet-5 (same list price)
+  sonnet: { in: 3.00, out: 15.00 },  // claude-sonnet-4-6
   opus:   { in: 5.00, out: 25.00 },  // claude-opus-4-8
 };
+
+// List price of the versions that differ from their family's default above.
+export const VERSION_PRICING = {
+  'claude-haiku-5-5':  { in: 0.10, out: 0.50 },  // prompts over 100K tokens cost more
+  'claude-sonnet-5':   { in: 2.00, out: 10.00 },
+  'claude-sonnet-5-5': { in: 2.00, out: 10.00 },
+  'claude-opus-5-5':   { in: 4.00, out: 20.00 },
+};
+
+// The 5 generation thinks by default and counts that thinking against max_tokens, so a short
+// draft limit could be used up before any text is written.
+export function thinksByDefault(modelId) {
+  return /^claude-(?:haiku|sonnet|opus|fable)-5(?:-|$)/.test(String(modelId || ''));
+}
 
 // Alias → full model id for the SDK (API-key) path. Kept to the ids already in
 // the codebase so a saved preference never silently upgrades the model.
@@ -38,9 +52,9 @@ const MODEL_IDS = {
 // never remove one that might be stored, or currentModelVersion falls back to the
 // default. Keep the labels short (they render in a dropdown).
 export const MODEL_VERSIONS = {
-  haiku:  [{ id: 'claude-haiku-4-5', label: 'Haiku 4.5' }],
-  sonnet: [{ id: 'claude-sonnet-4-6', label: 'Sonnet 4.6' }, { id: 'claude-sonnet-5', label: 'Sonnet 5' }],
-  opus:   [{ id: 'claude-opus-4-8', label: 'Opus 4.8' }, { id: 'claude-opus-5', label: 'Opus 5' }],
+  haiku:  [{ id: 'claude-haiku-4-5', label: 'Haiku 4.5' }, { id: 'claude-haiku-5-5', label: 'Haiku 5.5' }],
+  sonnet: [{ id: 'claude-sonnet-4-6', label: 'Sonnet 4.6' }, { id: 'claude-sonnet-5', label: 'Sonnet 5' }, { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5' }],
+  opus:   [{ id: 'claude-opus-4-8', label: 'Opus 4.8' }, { id: 'claude-opus-5', label: 'Opus 5' }, { id: 'claude-opus-5-5', label: 'Opus 5.5' }],
 };
 
 // The full model id a family currently resolves to, honoring the user's version
@@ -137,7 +151,7 @@ const batchByKey = Object.fromEntries(BATCH.map((b) => [b.key, b]));
 
 // Blended $/Mtok for a model given an in/out split.
 function blendedRate(alias, split) {
-  const p = PRICING[alias];
+  const p = VERSION_PRICING[currentModelVersion(alias)] || PRICING[alias];
   if (!p) return 0;
   return p.in * split.in + p.out * split.out;
 }

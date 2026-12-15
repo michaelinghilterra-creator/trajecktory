@@ -816,7 +816,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
               ? `You already reached this person today. They come back${c.nextEligible ? ` on ${c.nextEligible}` : ' tomorrow'}.`
               : hasDraft
                 ? 'Your draft stays on screen. You can still send this one today.'
-                : `It comes back on its own${c.nextEligible ? ` on ${c.nextEligible}` : ''}. You can still draft and send it now.`}
+                : c.nextEligible ? `It comes back on its own on ${c.nextEligible}. You can still draft and send it now.` : 'It stays here until that changes. You can still draft and send it now.'}
           </div>
         </div>
       )}
@@ -1218,7 +1218,8 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   // in a data file, so the restore list has to come from there: keeping it in
   // localStorage meant clearing site data left contacts muted with nothing that
   // knew about them, which is the no-undo trap the control exists to avoid.
-  const [, setMutedContacts] = useStateCq([]);
+  const [mutedContacts, setMutedContacts] = useStateCq([]);
+  const [showMuted, setShowMuted] = useStateCq(false);
   const setRowDraft = (key, has) => setPinned(prev => {
     if (prev.has(key) === !!has) return prev;
     const next = new Set(prev);
@@ -1325,6 +1326,19 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
       if (!r.ok || res.error) throw new Error(res.error || `Snooze failed (${r.status})`);
       toast && toast(`Snoozed 14 days — ${c.name || 'contact'}`, 'success');
       setQueue(q => (q || []).filter(x => !(x.source === c.source && String(x.id) === String(c.id))));
+      load();
+    }).catch(e => toast && toast(e.message, 'error'));
+  };
+
+  const restoreMuted = (m) => {
+    window.tjkMutate('/api/followups/unmute', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: m.source, id: m.id }),
+    }).then(async r => {
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || res.error) throw new Error(res.error || `Restore failed (${r.status})`);
+      toast && toast(`Back in the queue: ${m.name || 'contact'}`, 'success');
+      loadMuted();
       load();
     }).catch(e => toast && toast(e.message, 'error'));
   };
@@ -1537,6 +1551,20 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
             </div>,
           ] : []),
           ...(showHeld ? heldRows.map(renderCard) : []),
+          ...(mutedContacts.length > 0 ? [
+            <div key="muted-toggle" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+              <button className="btn ghost sm" aria-expanded={showMuted} onClick={() => setShowMuted(v => !v)}>Done for now ({mutedContacts.length}) {showMuted ? '▾' : '▸'}</button>
+              <span className="dim" style={{ fontSize: 12 }}>People you took off the queue. They stay off until you restore them.</span>
+            </div>,
+          ] : []),
+          ...(showMuted ? mutedContacts.map(m => (
+            <div key={`muted-${m.source}-${m.id}`} className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8, padding: '10px 14px' }}>
+              <b style={{ fontSize: 13 }}>{m.name || '(no name)'}</b>
+              <span className="dim" style={{ fontSize: 12 }}>{m.company || ''}</span>
+              <BookChip source={m.source} />
+              <button className="btn ghost sm" style={{ marginLeft: 'auto' }} title="Put this person back in the follow-up queue" onClick={() => restoreMuted(m)}>Restore</button>
+            </div>
+          )) : []),
         ]}
       </div>
 

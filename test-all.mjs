@@ -694,6 +694,7 @@ for (const suite of [
   'tests/full-speed.test.mjs',
   'tests/merge-drops.test.mjs',
   'tests/server-request-guard.test.mjs',
+  'tests/claude-auth.test.mjs',
   'tests/referral-link-index.test.mjs',
   'tests/referral-conversion.test.mjs',
   'tests/contacts-characterization.test.mjs',

@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { exec, spawn } from 'child_process';
+import { claudeCommand, claudeSignedIn, forgetAuthStatus } from '../lib/claude-auth.mjs';
 import { SETUP_ROOT, SETUP_FILES, setupSetScalar, SETUP_SCALAR_FIELDS, setupComputeState, SETUP_GUARDRAIL, SETUP_CV_FULL, setupHandoffPrompt } from '../lib/setup.mjs';
 import { modelsState, validateSetting } from '../lib/pricing.mjs';
 import { checkWorkspaceTrust, trustWorkspace } from '../lib/workspace-trust.mjs';
@@ -127,39 +128,40 @@ router.post('/api/setup/preflight', (req, res) => {
   });
 });
 
-// POST /api/claude-login — open a visible console running the bundled `claude login`
+// POST /api/claude-login — open a visible console running the bundled `claude auth login`
 // so the user signs in once (enables Evaluate / Scan, which spawn the bundled CLI).
 // Only meaningful in the installed bundle, where a bundled claude.cmd sits next to
 // the app (../node/claude.cmd from the project root); falls back to PATH otherwise.
 // NOTE: the exact console-spawn quoting is pending a clean-VM confirmation.
 router.post('/api/claude-login', (req, res) => {
   try {
-    const bundled = path.resolve(SETUP_ROOT, '..', 'node', 'claude.cmd');
-    const claudeCmd = fs.existsSync(bundled) ? bundled : 'claude.cmd';
-    const child = spawn('cmd', ['/c', 'start', 'Sign in to Claude', 'cmd', '/k', claudeCmd, 'login'],
+    const { command, bundled } = claudeCommand(SETUP_ROOT);
+    forgetAuthStatus();
+    // `auth login` is the real command. A bare `claude login` opens a chat with "login" typed in.
+    const child = spawn('cmd', ['/c', 'start', 'Sign in to Claude', 'cmd', '/k', bundled ? command : 'claude.cmd', 'auth', 'login'],
       { detached: true, stdio: 'ignore' });
     // Fire-and-forget console window: if it fails to launch, the async 'error'
     // event has no listener and would surface as an uncaughtException (res has
     // already been sent). Log it instead.
     child.on('error', (e) => console.error('claude-login spawn failed:', e.message));
     child.unref();
-    res.json({ ok: true, bundled: fs.existsSync(bundled) });
+    res.json({ ok: true, bundled });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// GET /api/claude-status — best-effort: is the bundled CLI signed in? `claude
-// login` writes credentials under the user's home .claude dir. Detection may miss
-// (creds can live elsewhere), so `signedIn: false` means "unknown", not "signed
-// out" — the UI keeps the sign-in button available either way.
-router.get('/api/claude-status', (req, res) => {
+// GET /api/claude-status: is the bundled CLI signed in? Signing in writes credentials under the
+// user's home .claude dir, and the CLI itself says whether they still work (lib/claude-auth.mjs).
+// The UI keeps a way to sign in again either way.
+router.get('/api/claude-status', async (req, res) => {
   const home = process.env.USERPROFILE || process.env.HOME || '';
   const candidates = [
     path.join(home, '.claude', '.credentials.json'),
     path.join(home, '.claude', 'credentials.json'),
   ];
-  const signedIn = candidates.some(p => { try { return fs.existsSync(p); } catch { return false; } });
+  const fileSaysSignedIn = candidates.some(p => { try { return fs.existsSync(p); } catch { return false; } });
+  const signedIn = await claudeSignedIn({ rootDir: SETUP_ROOT, fileSaysSignedIn });
   // Being signed in is necessary but not sufficient: an untrusted workspace lets
   // the CLI start and then silently strips WebSearch/WebFetch from the agent, so
   // report it alongside sign-in and let the sidebar warn BEFORE a run is paid for.

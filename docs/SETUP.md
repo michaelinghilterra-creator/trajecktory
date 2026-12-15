@@ -1,12 +1,12 @@
 # Setup Guide
 
 > **Non-technical?** You don't need any of this. Download the Windows installer
-> from the [latest release](https://github.com/michaelinghilterra-creator/trajecktory/releases/latest)
-> instead; it bundles everything. This guide is the from-source path for developers.
+> from the [releases page](https://github.com/michaelinghilterra-creator/trajecktory/releases)
+> instead; it bundles everything, with an illustrated install guide PDF beside it. This guide is the from-source path for developers.
 
 ## Prerequisites
 
-- A [Claude](https://claude.ai) subscription (a paid plan) and [Claude Code](https://claude.ai/code) installed and signed in (`claude login`)
+- A [Claude](https://claude.ai) subscription (a paid plan) and [Claude Code](https://claude.ai/code) installed and signed in (`claude auth login`)
 - Node.js 24.21 or newer (the version CI and the bundled runtime use) for CV generation, the dashboard, and utility scripts
 - Git (to clone the repo and for the in-app self-updater)
 
@@ -85,7 +85,7 @@ The web dashboard visualizes your pipeline, reports, follow-ups, and analytics.
 npm --prefix dashboard-web start     # deps already installed in step 1; opens http://localhost:3333
 ```
 
-It runs locally only (binds `127.0.0.1`). For the dashboard's optional draft
-features (cover letters, outreach) and Obsidian push, copy
-`dashboard-web/.env.example` to `dashboard-web/.env` and fill in your keys.
-The main `/trajecktory` pipeline runs on your Claude Code login and needs no key.
+It runs locally only (binds `127.0.0.1`). Everything, AI drafts
+included, runs on your Claude Code login and needs no key. For the optional extras (an API key,
+web discovery keys, Obsidian push) use Setup in the dashboard, or copy
+`dashboard-web/.env.example` to `dashboard-web/.env`.

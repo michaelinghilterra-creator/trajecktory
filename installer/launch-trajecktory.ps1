@@ -85,7 +85,7 @@ if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
 # 2. Point Playwright at the bundled Chromium (offline, no global cache).
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $AppRoot 'ms-playwright'
 
-# 3. No interactive `claude login` here. It would hang this launcher when run
+# 3. No interactive `claude auth login` here. It would hang this launcher when run
 #    hidden (the desktop shortcut), and the bundled CLI does not inherit the
 #    Claude Desktop sign-in anyway. The dashboard and all data views start fine
 #    without it; Evaluate / Scan need a one-time bundled sign-in, surfaced in the

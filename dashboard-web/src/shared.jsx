@@ -713,7 +713,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
   const pollersRef = useRef({});
 
   // Agent Scan and Evaluate Pipeline spawn the bundled Claude CLI, which needs a
-  // one-time `claude login`. The sign-in control lives here, next to the steps
+  // one-time sign-in (`claude auth login`). The sign-in control lives here, next to the steps
   // that use it (it used to be buried in the Setup First-Evaluation step).
   useEffect(() => {
     const check = () => fetch('/api/claude-status').then(r => r.json())
@@ -763,7 +763,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
       if (res.error) { setClaudeLoginMsg(res.error); return; }
       setClaudeLoginMsg(res.bundled
         ? 'A console window opened. Follow its prompts to sign in, then run Agent Scan or Evaluate Pipeline.'
-        : 'Tried to open a sign-in console. If nothing appeared, open a terminal and run "claude login" once.');
+        : 'Tried to open a sign-in console. If nothing appeared, open a terminal and run "claude auth login" once.');
     }).catch(() => setClaudeLoginMsg('Could not open the sign-in window.'));
   }
 
@@ -819,16 +819,16 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
   // ADVANCED_ORDER below decide what shows where.
   const STEPS = [
     { id: 'discover',  label: 'Expand Coverage',     hint: 'Register new companies',    type: 'auto'   },
-    { id: 'api-scan',  label: 'API Scan',            hint: 'Greenhouse/Ashby/Lever',    type: 'auto'   },
+    { id: 'api-scan',  label: 'API Scan',            hint: 'Reads job boards, free',    type: 'auto'   },
     { id: 'cli-scan',  label: 'Agent Scan',          hint: 'Widen via Claude search',   type: 'agent', mode: 'scan',
       command: '/trajecktory scan' },
-    { id: 'gate',      label: 'Liveness Gate',       hint: 'Drop dead URLs first',      type: 'auto'   },
+    { id: 'gate',      label: 'Liveness Gate',       hint: 'Flags closed jobs',      type: 'auto'   },
     { id: 'cli-eval',  label: 'Evaluate',            hint: 'Full reports, rolling',      type: 'agent', mode: 'pipeline',
       command: '/trajecktory pipeline' },
     { id: 'derive',    label: 'Derive Scores',       hint: 'Compute report scores',       type: 'auto'   },
     // ── Advanced (collapsed by default) ─────────────────────────────────────────
     { id: 'merge',     label: 'Merge Tracker',       hint: 'TSVs → applications.md',     type: 'auto',  section: 'advanced' },
-    { id: 'verify',    label: 'Verify Actionable',   hint: 'Safety-net dead links',      type: 'auto',  section: 'advanced' },
+    { id: 'verify',    label: 'Verify Actionable',   hint: 'Re-checks links, logs only',      type: 'auto',  section: 'advanced' },
     { id: 'health',    label: 'Health Check',        hint: 'Checks your tracker and reports for problems', type: 'auto', section: 'advanced' },
   ];
 
@@ -1117,7 +1117,10 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
           CLI's login, so the control lives here next to the steps that use it. */}
       <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--border)', fontSize: 11 }}>
         {claudeSignedIn ? (
-          <span style={{ color: 'var(--green)' }}>✓ Signed in to Claude</span>
+          <span style={{ color: 'var(--green)' }}>✓ Signed in to Claude{' '}
+            <button onClick={signInClaude} title="Use this if a run says the sign-in expired"
+              style={{ background: 'none', border: 'none', padding: 0, marginLeft: 4, color: 'var(--text-mute)', textDecoration: 'underline', fontSize: 11, cursor: 'pointer' }}>Sign in again</button>
+          </span>
         ) : (
           <button onClick={signInClaude}
             title="One-time sign-in so Agent Scan and Evaluate Pipeline can run"

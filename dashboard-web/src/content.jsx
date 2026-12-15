@@ -407,7 +407,7 @@ function PublishTool({ posts, onChanged, toast }) {
 
   const run = (dryRun) => {
     if (!selectedIds.length) { toast && toast('Select at least one post first', 'warn'); return; }
-    if (!dryRun && !window.confirm(`Schedule ${selectedIds.length} post${selectedIds.length > 1 ? 's' : ''} to Buffer? Buffer will publish ${selectedIds.length > 1 ? 'them' : 'it'} to LinkedIn / X at the scheduled time${selectedIds.length > 1 ? 's' : ''}.`)) return;
+    if (!dryRun && !window.confirm(`Schedule ${selectedIds.length} post${selectedIds.length > 1 ? 's' : ''} to Buffer? Buffer will publish ${selectedIds.length > 1 ? 'them' : 'it'} to LinkedIn at the scheduled time${selectedIds.length > 1 ? 's' : ''}.`)) return;
     setBusy(true); setResults(null);
     window.tjkMutate('/api/posts/push-to-buffer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: selectedIds, dryRun }) })
       .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Push failed'); return d; })
@@ -426,7 +426,7 @@ function PublishTool({ posts, onChanged, toast }) {
         <div style={{ marginBottom: 6 }}><strong>Buffer isn't connected.</strong></div>
         <div className="dim" style={{ fontSize: 13, lineHeight: 1.6 }}>
           {channels.error}
-          <br />Add your Buffer key in <b>Setup → API keys → Social posting</b>, then come back here to publish. Without it, you would be back to pasting each post into LinkedIn and X by hand.
+          <br />Add your Buffer key in <b>Setup → API keys → Social posting</b>, then come back here to publish. Without it, you would be back to pasting each post into LinkedIn by hand.
         </div>
         <div className="row" style={{ marginTop: 10 }}><button className="btn ghost sm" onClick={loadChannels}>Check again</button></div>
       </div>
@@ -590,7 +590,7 @@ window.ContentTab = function ContentTab({ toast }) {
 
   return (
     <div className="col" style={{ gap: 14 }}>
-      <div className="dim" style={{ fontSize: 13 }}>Publish posts to LinkedIn and X through Buffer, track how each performs, and draft on-message replies to comments.</div>
+      <div className="dim" style={{ fontSize: 13 }}>Publish posts to LinkedIn through Buffer, track how each performs, and draft on-message replies to comments.</div>
 
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
         <div className="kpi"><div className="kpi-num">{posts.length}</div><div className="kpi-label">posts tracked</div></div>

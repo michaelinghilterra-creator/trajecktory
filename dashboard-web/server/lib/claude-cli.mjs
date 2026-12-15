@@ -1,4 +1,4 @@
-// Run a one-shot prompt on the user's Claude PLAN (their `claude login`), via the
+// Run a one-shot prompt on the user's Claude PLAN (their own Claude sign-in), via the
 // bundled Claude Code CLI — no Anthropic API key. This is the keyless path for
 // the dashboard's AI writing features; the API-key path lives in anthropic.mjs.
 // The spawn pattern mirrors routes/agent.mjs (which runs Scan/Evaluate the same
@@ -53,14 +53,14 @@ function startErr(e) {
 }
 
 // Normalize a failure into a user-actionable message. The common case is "not
-// signed in" — the same `claude login` the user already did for Scan/Evaluate.
+// signed in" — the same sign-in the user already did for Scan/Evaluate.
 function planErr(msg, stderr) {
   const all = `${msg || ''}\n${stderr || ''}`;
   if (/not recognized|command not found|ENOENT/i.test(all)) {
     return 'Claude Code CLI not found. Make sure `claude` is installed and on your PATH.';
   }
   if (/\b401\b|login|authenticat|unauthor|not logged in|sign ?in|token (?:expired|invalid)/i.test(all)) {
-    return 'Not signed in to Claude. Run `claude login` in a terminal (the same login used for Scan and Evaluate), then retry.';
+    return 'Not signed in to Claude. Run `claude auth login` in a terminal (the same login used for Scan and Evaluate), then retry.';
   }
   return msg || 'Claude Code failed to generate a response.';
 }

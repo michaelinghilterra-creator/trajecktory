@@ -294,11 +294,11 @@ const LP_KEYS = [
     affectsScore: 'no',
     ifYouSkip: 'You cannot reach those people by email, so follow-ups skip them. The rest still works, and you can still use LinkedIn.' },
   { id: 'buffer',    label: 'Social posting',
-    does: 'Sends your saved posts to LinkedIn and X for you.',
+    does: 'Sends your saved posts to LinkedIn for you.',
     sowhat: 'You draft and line up posts here. Buffer is the tool that sends them out on a set day. So a week of posts can go out on its own, not one at a time by hand.',
     affectsScore: 'no',
     extra: 'trajecktory ships no shared posting link, so nothing ever goes out without your approval.',
-    ifYouSkip: 'You still write and line up posts here. You just paste them into LinkedIn or X on your own.' },
+    ifYouSkip: 'You still write and line up posts here. You just paste them into LinkedIn on your own.' },
 ];
 
 // ── What is actually REQUIRED, versus what merely sharpens results ───────────
@@ -570,7 +570,7 @@ function ModelsCostPanel() {
       {/* Spend cap lives in the user's own Anthropic console, not in the app. */}
       {state.keyPresent && (
         <div style={{ fontSize: 11, marginBottom: 14 }}>
-          <a href="https://console.anthropic.com/settings/limits" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
+          <a href="https://platform.claude.com/settings/limits" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
             Set your API-key spend limit in the Anthropic console →
           </a>
         </div>
@@ -2468,7 +2468,7 @@ window.LaunchpadTab = function LaunchpadTab({ toast, setTab }) {
                       </div>
                       {apiKey.msg && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-mute)' }}>{apiKey.msg}</div>}
                       <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-mute)', lineHeight: 1.5 }}>
-                        Get a key at console.anthropic.com → API keys. Stored locally in dashboard-web/.env; only ever sent to Anthropic.
+                        Get a key at platform.claude.com → API keys. Stored locally in dashboard-web/.env; only ever sent to Anthropic.
                       </div>
                     </>
                   ))}

@@ -157,7 +157,7 @@ After showing all drafts, summarize:
 | Status | First follow-up | Subsequent | Max attempts |
 |--------|----------------|------------|-------------|
 | Applied | 1-2 days after application | Every 5-7 days | 2 (then mark cold) |
-| Responded | 1 day (urgent reply) | Every 3 days | No limit |
-| Interview | 1 day after (thank-you) | Every 3 days | No limit |
+| Applied, and they wrote back | 1 day (urgent reply) | Every 3 days | No limit |
+| Any interview stage | 1 day after (thank-you) | Every 3 days | No limit |
 
 These defaults can be overridden via `node followup-cadence.mjs --applied-days N`.
