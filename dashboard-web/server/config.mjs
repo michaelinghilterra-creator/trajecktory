@@ -75,6 +75,10 @@ export const TT_CORR_DIR = path.join(DATA_DIR, 'target-talent-correspondence');
 // tt-new-state.json / linkedin-connects.json. Gitignored personal data under DATA_DIR.
 export const TT_LINKEDIN_PATH = path.join(DATA_DIR, 'tt-linkedin.json');
 export const LINKEDIN_SSI_DIR = path.join(DATA_DIR, 'linkedin-ssi');
+export const INFLUENCERS_PATH = path.join(LINKEDIN_SSI_DIR, 'influencers.json');
+export const OUTREACH_TEMPLATES_PATH = process.env.TJK_OUTREACH_TEMPLATES_PATH
+  ? path.resolve(process.env.TJK_OUTREACH_TEMPLATES_PATH)
+  : path.join(ROOT_DIR, 'templates', 'outreach-sequences.json');
 
 // "Interview" tab: the per-company prep folders (and their .run.md board
 // sidecars). NOT a fixed path — the Launchpad writes outputs.interview_prep_dir

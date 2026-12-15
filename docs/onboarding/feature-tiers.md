@@ -11,7 +11,7 @@ and an extra discovery channel, nothing core.**
 By default everything runs on the Claude subscription. The API key is an optional
 faster path you can switch on or off without deleting it:
 
-- **Claude subscription** (Pro/Max, via a one-time `claude login`): the rolling
+- **Claude subscription** (Pro or higher, via **Sign in to Claude**): the rolling
   5-hour usage quota, no per-token dollar cost. By default it powers everything:
   onboarding, Agent Scan, Evaluate, and every AI writing draft (cover
   letters, CV tailoring, TA outreach, follow-ups, LinkedIn, and the
@@ -36,6 +36,9 @@ Claude model for each workflow step and see an approximate cost per run:
 | Insights | Sonnet, Opus | Sonnet |
 | Drafts & Outreach | Haiku, Sonnet | Haiku |
 
+Under **Model versions** you can pin which release each family uses, for example Sonnet 4.6 or
+Sonnet 5.5. The defaults stay on the versions the scoring was calibrated with.
+
 The defaults are the cheaper, calibrated choices. Each option shows a rough `~$/run`
 estimate, plus an "Estimated total per full run (Agent Scan + Evaluate batch)" and a small
 "Recent runs (estimated cost)" table. Those dollar figures apply only to the API-key
@@ -58,28 +61,27 @@ Env keys behind the panel (for reference): `TJK_SCAN_MODEL`,
 ## Tier 1: out of the box (Claude sign-in only)
 
 The installer bundles the Claude CLI; the user signs in once with their existing
-Claude Pro/Max account. Everything here runs with no API key.
+paid Claude account. Everything here runs with no API key.
 
 | Feature / section | What it does | Runs on |
 |---|---|---|
 | Onboarding / Launchpad setup | Parse CV, draft profile, roles, narrative, location, companies | Claude subscription (runs in your Claude Desktop, on whatever model it is set to) |
-| API Scan | Finds postings from Greenhouse / Ashby / Lever job boards for your tracked companies | Pure Node, no Claude, no cost |
+| API Scan | Finds postings on the job boards of your tracked companies (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Workable, BambooHR) | Pure Node, no Claude, no cost |
 | Agent Scan | Web-searches the open web for new postings (Claude's WebSearch) | Claude subscription, defaults to Haiku |
 | Expand Coverage (Phase 1) | Registers companies already sitting in your pipeline into your tracked list | Pure Node, no cost |
 | Evaluate Pipeline | Scores each JD and writes the full report (Overview, CV Match, Comp, Interview, Customize, Legitimacy) | Claude subscription, defaults to Sonnet |
 | Drafts & Outreach | Cover letters, CV tailoring, TA / LinkedIn outreach, follow-up emails | Claude subscription by default, defaults to Haiku (API key optional) |
 | Insights | A career-strategy narrative synthesized over your whole pipeline | Claude subscription by default, defaults to Sonnet |
-| Liveness Gate, Merge Tracker, Verify, Health Check | Pipeline hygiene (dead-link check, dedup, validation) | Pure Node, no cost |
-| All dashboard views + report drawer | Pipeline, Overview, Insights, Follow-Ups, reading reports | Pure display, no cost |
+| Liveness Gate, Merge Tracker, Verify, Health Check | Pipeline hygiene (link check, repeats, validation) | Pure Node, no cost |
+| All dashboard views + report drawer | Every tab, and reading reports | Pure display, no cost |
 
 Onboarding is the heaviest one-time subscription burn, because each setup paste runs
 a full Claude pass in the user's own Claude Desktop. Steady-state use (scan and
 evaluate) is much lighter.
 
-**First-run scaling.** Discovery (scan) is broad and free, but Evaluate processes a
-**batch per run** (5 on the plan, 10 on the API-key path) rather than every pending
-posting, so a new user with hundreds of scanned roles does not burn their whole quota
-at once. Review the queue and evaluate the strongest roles. Change the batch size
+**First-run scaling.** Discovery (scan) is broad and free, but Evaluate works in
+**batches** (5 on the plan, 10 on the API-key path) and stops at 60 roles per click, so a
+new user with hundreds of scanned roles does not burn their whole quota at once. Review the queue and evaluate the strongest roles. Change the batch size
 in Models & cost or with `TJK_EVAL_BATCH` in `dashboard-web/.env`.
 
 ## Tier 2: add an Anthropic API key (optional, a faster path)
@@ -96,7 +98,7 @@ is a bit faster and enables larger Evaluate batches.
 | Follow-up drafts | Follow-up emails for stale applications | Haiku |
 | Target Talent outreach | Warm emails to internal TA contacts | Haiku |
 | TA Reconcile | Web search to find missing TA contacts | Haiku |
-| Visibility | Comment replies and connection notes | Haiku |
+| Social | Posts, comment replies and connection notes | Haiku |
 | Insights | A career-strategy report synthesized over your whole pipeline | Sonnet |
 
 (These are the Drafts & Outreach and Insights sections in Models & cost; change their

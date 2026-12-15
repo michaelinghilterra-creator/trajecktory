@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRepoSandbox } from './helpers/sandbox.mjs';
 import { formatTrackerLine, TRACKER_HEADER, TRACKER_SEPARATOR } from '../lib/tracker.mjs';
-import { main, mergedTrackerIds, modelCheck } from '../batch/obsidian-nightly.mjs';
+import { main, mergedTrackerIds, modelCheck, argumentsFor } from '../batch/obsidian-nightly.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const flag = name => '-' + `-${name}`;
@@ -25,6 +25,13 @@ function fixture(name) {
   const args = [flag('repo'), repo, flag('source'), source, flag('triaged'), triaged, flag('dupes'), dupes, flag('summary'), summary];
   return { repo, source, triaged, dupes, summary, args };
 }
+
+test('no-sandbox maps to the runner unsafe flag', () => {
+  const parsed = argumentsFor([flag('no-sandbox')], {});
+  assert.equal(parsed.sandbox, false);
+  const source = fs.readFileSync(path.join(root, 'batch', 'obsidian-nightly.mjs'), 'utf8');
+  assert.match(source, /options\.sandbox \? flag\('sandbox'\) : flag\('unsafe'\)/);
+});
 
 function result(stdout = '', status = 0) {
   return { status, stdout, stderr: '' };

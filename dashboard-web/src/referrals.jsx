@@ -26,14 +26,14 @@ const REF_SUBTABS = [
 
 const REF_STATUS_COLORS = {
   'Not Asked': 'var(--text-mute)',
-  'Catching Up': '#38bdf8',
-  'Asked': '#a78bfa',
-  'Responded': '#22d3ee',
-  'Intro Made': '#f59e0b',
-  'Applied w/ Referral': '#22c55e',
+  'Catching Up': window.tjkInk('#38bdf8'),
+  'Asked': window.tjkInk('#a78bfa'),
+  'Responded': window.tjkInk('#22d3ee'),
+  'Intro Made': window.tjkInk('#f59e0b'),
+  'Applied w/ Referral': window.tjkInk('#22c55e'),
   'No': 'var(--text-mute)',
   'Dormant': 'var(--text-mute)',
-  'Archived': '#9ca3af',
+  'Archived': window.tjkInk('#9ca3af'),
 };
 
 // AI-draft controls for the referral card. Email topics map to the referral
@@ -362,7 +362,7 @@ window.ReferralsTab = function ReferralsTab({ search } = {}) {
         {/* Persistent import summary — the "did it work, what changed" receipt */}
         {lastImport && (
           <div className="row" style={{ gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap', background: 'var(--panel-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px' }}>
-            <span style={{ color: '#22c55e', fontWeight: 700, fontSize: 12 }}>✓ Import complete</span>
+            <span style={{ color: window.tjkInk('#22c55e'), fontWeight: 700, fontSize: 12 }}>✓ Import complete</span>
             <span className="mono dim" style={{ fontSize: 11.5 }}>
               {Number(lastImport.imported).toLocaleString()} connections read · +{lastImport.stage1Added} Stage 1 · +{lastImport.stage2Added} Stage 2 · {Number(lastImport.stage2Available || 0).toLocaleString()} warm referrers matched · scanned against {lastImport.activeCompanies} active companies
             </span>
@@ -492,7 +492,7 @@ window.ReferralsTab = function ReferralsTab({ search } = {}) {
                     <div style={{ display: 'flex', gap: 10, alignItems: 'center', minWidth: 0 }}>
                       <div className="mono-av sm" style={{ borderColor: REF_STATUS_COLORS[row.status] || 'var(--border)', color: REF_STATUS_COLORS[row.status] || 'var(--text-dim)', flex: 'none' }}>{refInitials(row.name)}</div>
                       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name || '(no name)'}</div>
-                      {row.stage === 'stage1' && <span title="Inside a company you are targeting" style={{ flex: 'none', fontSize: 9, fontWeight: 700, letterSpacing: '.4px', padding: '1px 5px', borderRadius: 4, background: 'rgba(34,197,94,0.16)', color: '#22c55e' }}>S1</span>}
+                      {row.stage === 'stage1' && <span title="Inside a company you are targeting" style={{ flex: 'none', fontSize: 9, fontWeight: 700, letterSpacing: '.4px', padding: '1px 5px', borderRadius: 4, background: 'rgba(34,197,94,0.16)', color: window.tjkInk('#22c55e') }}>S1</span>}
                     </div>
                   </td>
                   <td title={row.how || ''}><span style={{ fontSize: 12, color: 'var(--text-dim)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.how || '-'}</span></td>
@@ -527,7 +527,7 @@ window.ReferralsTab = function ReferralsTab({ search } = {}) {
 
       {/* Templates */}
       <div className="card padded-lg">
-        <div className="card-head" style={{ cursor: 'pointer' }} onClick={() => setTemplatesOpen(o => !o)}>
+        <div className="card-head" style={{ cursor: 'pointer' }} {...window.tjkPressable(() => setTemplatesOpen(o => !o))} aria-expanded={templatesOpen}>
           <div className="card-title">Reconnect &amp; ask templates</div>
           <button className="btn ghost sm">{templatesOpen ? 'Hide' : 'Show'}</button>
         </div>
@@ -659,7 +659,7 @@ function RefMsg({ m }) {
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '.5px', padding: '1px 6px', borderRadius: 4, border: `1px solid ${c}`, color: c }}>{dir.toUpperCase()}</span>
-          {m.channel === 'LinkedIn' && <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '.4px', padding: '1px 6px', borderRadius: 4, background: 'rgba(56,189,248,0.14)', color: '#38bdf8' }}>IN</span>}
+          {m.channel === 'LinkedIn' && <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '.4px', padding: '1px 6px', borderRadius: 4, background: 'rgba(56,189,248,0.14)', color: window.tjkInk('#38bdf8') }}>IN</span>}
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{m.subject || '(no subject)'}</span>
           <span style={{ marginLeft: 'auto', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--text-mute)' }}>{m.timestamp}</span>
         </div>
@@ -941,9 +941,9 @@ function ReferralPanel({ row, statuses, onClose, onPatch, onLogToday, onFindEmai
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          {row.stage === 'stage1' && <span className="tag" style={{ background: 'rgba(34,197,94,0.16)', color: '#22c55e' }}>Stage 1 · warm path into a target</span>}
+          {row.stage === 'stage1' && <span className="tag" style={{ background: 'rgba(34,197,94,0.16)', color: window.tjkInk('#22c55e') }}>Stage 1 · warm path into a target</span>}
           {row.stage === 'stage2' && <span className="tag">Stage 2 · warm referrer</span>}
-          {link && <span className="tag" style={{ background: 'rgba(34,211,238,0.14)', color: '#22d3ee' }}>Also TA #{link.id} · shared timeline</span>}
+          {link && <span className="tag" style={{ background: 'rgba(34,211,238,0.14)', color: window.tjkInk('#22d3ee') }}>Also TA #{link.id} · shared timeline</span>}
           <button className="icon-btn" onClick={onClose} style={{ marginLeft: 'auto' }}>✕</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>

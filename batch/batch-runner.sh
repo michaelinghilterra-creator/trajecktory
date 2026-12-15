@@ -33,8 +33,7 @@ RETRY_FAILED=false
 START_FROM=0
 MAX_RETRIES="${BATCH_MAX_RETRIES:-2}"
 MIN_SCORE=0
-SANDBOX=false
-if [[ "${TJK_BATCH_SANDBOX:-0}" == "1" ]]; then SANDBOX=true; fi
+SANDBOX=true
 
 usage() {
   cat <<'USAGE'
@@ -50,7 +49,8 @@ Options:
   --start-from N       Start from offer ID N (skip earlier IDs)
   --max-retries N      Max retry attempts per offer (default: 2)
   --min-score N        Skip PDF/tracker for offers scoring below N (default: 0 = off)
-  --sandbox            Restrict eval workers to the dashboard sandbox policy
+  --sandbox            Accepted for compatibility; sandboxing is already the default
+  --unsafe             Disable the sandbox and skip permission checks
   -h, --help           Show this help
 
 Files:
@@ -85,6 +85,11 @@ while [[ $# -gt 0 ]]; do
     --max-retries) MAX_RETRIES="$2"; shift 2 ;;
     --min-score) MIN_SCORE="$2"; shift 2 ;;
     --sandbox) SANDBOX=true; shift ;;
+    --unsafe)
+      SANDBOX=false
+      echo "WARNING: --unsafe disables the evaluation sandbox and permission checks."
+      shift
+      ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1"; usage; exit 1 ;;
   esac

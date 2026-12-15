@@ -51,6 +51,8 @@ project. Any name works. Nothing else in your Google account changes.
 In the project, go to **APIs & Services**, then **Library**, search for **Gmail API**,
 and click **Enable**.
 
+If you also want the calendar card on the Today tab, enable **Google Calendar API** the same way.
+
 **Why, and the mistake to avoid:** if you skip this, everything below still appears to
 work. You will connect successfully, see a green "connected" line, and then every mail
 check will fail. Turn it on now and that whole class of confusion never happens.
@@ -68,7 +70,7 @@ check will fail. Turn it on now and that whole class of confusion never happens.
 on that list connect. If your own address is missing you will get "access blocked" at
 the moment you try to connect, and the message does not explain why.
 
-## Step 4: add the two permissions
+## Step 4: add the permissions
 
 On the same consent screen, add scopes:
 
@@ -76,8 +78,9 @@ On the same consent screen, add scopes:
 |---|---|
 | `https://www.googleapis.com/auth/gmail.readonly` | Finding replies and bounces. |
 | `https://www.googleapis.com/auth/gmail.compose` | The "Draft in Gmail" buttons. |
+| `https://www.googleapis.com/auth/calendar.readonly` | Optional. Shows today's events on the Today tab. Read only. |
 
-Add both. If you add only the first, trajecktory works but every Draft button answers
+Add both Gmail ones. If you add only the first, trajecktory works but every Draft button answers
 "this connection is read-only, reconnect", and you have to come back here anyway.
 
 Google will warn you that these are sensitive or restricted scopes. That warning is
@@ -126,7 +129,7 @@ the Gmail sync card. Google will ask you to sign in and approve.
 it is not a problem: it is your app, in your project, used by you. Click **Advanced**,
 then **Go to (your app name)**.
 
-Approve both permissions. The browser comes back to the dashboard and the card should
+Approve the permissions. The calendar one is listed too, because one connection covers both. The browser comes back to the dashboard and the card should
 read "connected as you@example.com, read-only".
 
 ---

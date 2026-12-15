@@ -8,7 +8,7 @@
  */
 
 import {
-  currentModel, currentModelVersion, resolveModelId, validateSetting, MODEL_VERSIONS, SECTIONS,
+  currentModel, currentModelVersion, resolveModelId, validateSetting, MODEL_VERSIONS, SECTIONS, thinksByDefault, costPerUnit,
 } from '../dashboard-web/server/lib/pricing.mjs';
 import { gradeModel } from '../dashboard-web/server/lib/anthropic.mjs';
 
@@ -28,7 +28,18 @@ check(currentModelVersion('opus', {}) === OPUS_DEFAULT, 'no pin → family defau
 check(currentModelVersion('opus', { TJK_OPUS_VERSION: OPUS_ALT }) === OPUS_ALT, 'valid pin is honored (Opus 5)');
 check(currentModelVersion('opus', { TJK_OPUS_VERSION: 'claude-opus-9-9' }) === OPUS_DEFAULT,
   'a retired/unknown pin falls back to the default (no hard break)');
-check(currentModelVersion('haiku', {}) === MODEL_VERSIONS.haiku[0].id, 'single-version family returns its one id');
+check(currentModelVersion('haiku', {}) === 'claude-haiku-4-5', 'newer choices do not move the calibrated default');
+for (const [family, id] of [['haiku', 'claude-haiku-5-5'], ['sonnet', 'claude-sonnet-5-5'], ['opus', 'claude-opus-5-5']]) {
+  check(MODEL_VERSIONS[family].some(v => v.id === id), `${id} can be chosen`);
+}
+check(thinksByDefault('claude-haiku-5-5') && thinksByDefault('claude-opus-5') && !thinksByDefault('claude-haiku-4-5') && !thinksByDefault('claude-sonnet-4-6'),
+  'only the 5 generation gets room for thinking');
+{
+  const before = costPerUnit('eval', 'sonnet');
+  process.env.TJK_SONNET_VERSION = 'claude-sonnet-5-5';
+  check(costPerUnit('eval', 'sonnet') < before, 'the estimate follows the pinned version price');
+  delete process.env.TJK_SONNET_VERSION;
+}
 check(currentModelVersion('bogus', {}) === 'bogus', 'unknown family returns the input');
 
 // ── resolveModelId consults the pin (reads process.env) ─────────────────────

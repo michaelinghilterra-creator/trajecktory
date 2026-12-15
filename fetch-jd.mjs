@@ -22,6 +22,8 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { probePostingGone } from './lib/ats-gone.mjs';
+import { capJobHtml, stripHtmlTags } from './lib/html-strip.mjs';
+import { getLimitedJson } from './lib/limited-json.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const url = (process.argv[2] || '').trim();
@@ -40,20 +42,19 @@ const decodeEntities = (s) => s.replace(/&(#\d+|#x[0-9a-f]+|amp|nbsp|lt|gt|quot|
   }
   return HTML_ENT[e.toLowerCase()] ?? m;
 });
-const stripHtml = (html) =>
+const stripHtml = (html) => stripHtmlTags(
   // Decode entities FIRST — Greenhouse `content` is entity-escaped HTML (&lt;h2&gt;),
   // so the real tags only appear after decoding. ONE pass (single replace) so nothing is
   // double-unescaped, then strip the now-real tags with a generic pattern (no incomplete
   // <script>-specific filter, which CodeQL rightly rejects).
-  decodeEntities(String(html || ''))
-    .replace(/<\/(?:p|div|li|h[1-6]|br|tr)\s*>/gi, '\n')
-    .replace(/<[^>]*>/g, ' ')
+  decodeEntities(capJobHtml(html))
+    .replace(/<\/(?:p|div|li|h[1-6]|br|tr)\s*>/gi, '\n'),
+  ' '
+)
     .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 
 async function getJson(u) {
-  const res = await fetch(u, { headers: { accept: 'application/json' } });
-  if (!res.ok) throw new Error(`${res.status}`);
-  return res.json();
+  return getLimitedJson(u);
 }
 
 // Map a company-hosted Greenhouse URL (no token in the path) back to its board
@@ -104,9 +105,11 @@ async function greenhouse(token, id) {
 // segment is validated against a strict character allowlist (URL-path-safe only, no `/`,
 // `@`, `:`, `?`, `#`, and no `..`) BEFORE it can reach fetch(). The regex `.test()` below
 // is the sanitizer on the taint path; anything failing it is treated as unreadable and
-// falls through to WebFetch/manual paste. `SEG` is deliberately inlined at each guard.
+// falls through to WebFetch/manual paste. `SEG` is deliberately inlined at each guard,
+// with encoded dots refused beside it because a URL parser reads "%2e%2e" as "..".
 const SEG = /^[A-Za-z0-9._%-]+$/;
-const ok = (s) => typeof s === 'string' && SEG.test(s) && !s.includes('..');
+const DOTS = /\.\.|%2e/i;
+const ok = (s) => typeof s === 'string' && SEG.test(s) && !DOTS.test(s);
 
 async function main() {
   let out = null;
@@ -116,11 +119,11 @@ async function main() {
   const ghJidM = url.match(/[?&]gh_jid=(\d+)/);
 
   try {
-    if (ashbyM && SEG.test(ashbyM[1]) && !ashbyM[1].includes('..') && SEG.test(ashbyM[2])) {
+    if (ashbyM && SEG.test(ashbyM[1]) && !DOTS.test(ashbyM[1]) && SEG.test(ashbyM[2]) && !DOTS.test(ashbyM[2])) {
       out = await ashby(ashbyM[1], ashbyM[2]);
-    } else if (leverM && SEG.test(leverM[1]) && !leverM[1].includes('..') && SEG.test(leverM[2])) {
+    } else if (leverM && SEG.test(leverM[1]) && !DOTS.test(leverM[1]) && SEG.test(leverM[2]) && !DOTS.test(leverM[2])) {
       out = await lever(leverM[1], leverM[2]);
-    } else if (ghBoardM && SEG.test(ghBoardM[1]) && !ghBoardM[1].includes('..') && SEG.test(ghBoardM[2])) {
+    } else if (ghBoardM && SEG.test(ghBoardM[1]) && !DOTS.test(ghBoardM[1]) && SEG.test(ghBoardM[2]) && !DOTS.test(ghBoardM[2])) {
       out = await greenhouse(ghBoardM[1], ghBoardM[2]);
     } else if (ghJidM && SEG.test(ghJidM[1])) {
       // company-hosted Greenhouse: token not in the path — resolve via portals.yml (a

@@ -173,7 +173,7 @@ router.get('/api/followups/both-queue', (req, res) => {
 
 // Every nav tab change asks for the stale list, and building it takes seconds of
 // synchronous work that stalls every other request. Reuse the last clean result
-// until the data changes, the day rolls over, or it is a minute old.
+// until the data changes, the day rolls over, or it is ten minutes old.
 let staleCache = null;
 
 // GET /api/followups/stale — computed stale list with coaching.

@@ -48,6 +48,7 @@ for (const ok of ['https://job-boards.greenhouse.io/x/jobs/1', 'http://careers.e
 }
 const SSRF = {
   'loopback by name': 'http://localhost/admin',
+  'loopback with a trailing dot': 'http://localhost./admin',
   'a *.localhost name': 'http://foo.localhost/',
   'the loopback IP': 'http://127.0.0.1:3333/api/google/scan-bounces',
   'anything in 127/8': 'http://127.9.9.9/',
@@ -57,6 +58,15 @@ const SSRF = {
   'private 172.16': 'http://172.16.0.1/',
   'private 172.31': 'http://172.31.255.255/',
   'link-local / cloud metadata': 'http://169.254.169.254/latest/meta-data/iam/',
+  'internal hostname': 'http://metadata.google.internal/',
+  'local hostname': 'http://printer.local/',
+  'localdomain hostname': 'http://service.localdomain/',
+  'home.arpa hostname': 'http://router.home.arpa/',
+  'shared address space': 'http://100.100.100.200/',
+  'multicast': 'http://224.0.0.1/',
+  'reserved high range': 'http://240.0.0.1/',
+  'benchmark range': 'http://198.18.0.1/',
+  'documentation range': 'http://203.0.113.7/',
   'IPv6 loopback': 'http://[::1]/',
   'a file: URL': 'file:///etc/passwd',
   'a gopher: URL': 'gopher://127.0.0.1:70/',
@@ -75,6 +85,11 @@ check(isSafeLivenessUrl('http://11.0.0.1/') === true, 'liveness accepts 11.x (pu
 const clSrc = read('check-liveness.mjs');
 check(/from '\.\/lib\/safe-url\.mjs'/.test(clSrc), 'check-liveness imports the shared SSRF guard');
 check(!/function isSafeLivenessUrl/.test(clSrc), 'check-liveness keeps no private copy of it');
+check(/page\.route\('\*\*\/\*'/.test(clSrc) && /redirectedFrom\(\)/.test(clSrc),
+  'check-liveness guards subrequests and the redirect chain');
+const gateSrc = read('gate-pipeline.mjs');
+check(/page\.route\('\*\*\/\*'/.test(gateSrc) && /redirectedFrom\(\)/.test(gateSrc),
+  'gate-pipeline guards subrequests and the redirect chain');
 
 // ── C7 / C8 / C9: the scanners neutralize row delimiters ─────────────────────
 const { sanitizeCell } = await import('../lib/sanitize-cell.mjs');
@@ -83,6 +98,8 @@ check(sanitizeCell('Acme|Corp') === 'Acme Corp', 'a pipe is neutralized (cannot 
 check(sanitizeCell('a\tb') === 'a b', 'a tab is neutralized (cannot forge a TSV column)');
 check(sanitizeCell('line1\nline2') === 'line1 line2', 'a newline is neutralized (cannot forge a second row)');
 check(sanitizeCell('a\r\nb') === 'a  b', 'a CRLF is neutralized');
+check(sanitizeCell('a\u2028b\u2029c\u0085d\u000be\u000cf') === 'a b c d e f',
+  'Unicode and legacy line separators are neutralized');
 check(sanitizeCell('  trim me  ') === 'trim me', 'the edges are trimmed');
 check(sanitizeCell(null) === '' && sanitizeCell(undefined) === '', 'nullish becomes empty, not the string "null"');
 // The actual attack: a job title that tries to open a second pipeline row.
@@ -197,6 +214,51 @@ for (const pat of ['Bash(node -e:*)', 'Bash(node --eval:*)', 'Bash(curl:*)', 'Ba
   check(deny.includes(pat), `sandbox denies exec/exfil Bash ${pat}`);
 }
 
+// Claude permission globs use ** for any path depth and * within one segment.
+// Exercise representative paths instead of merely checking that a pattern text
+// exists, so a future narrow or misspelled rule cannot leave a real target open.
+function permissionGlobMatches(pattern, sample) {
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\/|\*\*|\*/g, token => ({ '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' })[token]);
+  return new RegExp(`^${escaped}$`).test(sample.replace(/\\/g, '/'));
+}
+function deniedFor(tool, sample) {
+  return deny.some(entry => {
+    const match = entry.match(new RegExp(`^${tool}\\((.*)\\)$`));
+    return match && permissionGlobMatches(match[1], sample);
+  });
+}
+const dangerousWrites = [
+  'dashboard-web/src/app.jsx', 'dashboard-web/dist/app.js', 'dashboard-web/index.html',
+  'lib/safe-url.mjs', 'modes/_shared.md', 'templates/report-schema-v1.md',
+  'scripts/helper.vbs', 'tests/security-review.test.mjs', 'docs/security-posture.md',
+  '.git/config', '.githooks/pre-commit', '.github/workflows/test.yml',
+  'node_modules/pkg/index.js', 'root-tool.cjs', 'types.ts', 'installer/trajecktory.iss',
+  'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'cv.md', 'article-digest.md',
+  'trusted-signers', 'MIN_BUNDLE_VERSION', 'VERSION', 'data/events.db-wal',
+  'data/applications.md', 'data/target-talent.md', 'data/referrals.md',
+  '.mcp.json', 'portals.yml', 'data/scan-coverage.json', 'data/google-tokens.json', 'data/event-store.json', 'release-please-config.json',
+  'dashboard-web/server/eval-agent-sandbox.settings.json',
+];
+for (const sample of dangerousWrites) {
+  check(deniedFor('Edit', sample), `sandbox Edit deny covers ${sample}`);
+  check(deniedFor('Write', sample), `sandbox Write deny covers ${sample}`);
+}
+const legitimateWrites = [
+  'reports/2030-zorblax-widgetry.md',
+  'jds/2030-zorblax-widgetry.md',
+  'batch/tracker-additions/2030-zorblax-widgetry.tsv',
+  'data/needs-manual-jd.tsv',
+  'data/pipeline.md',
+  'data/scan-history.tsv',
+  'data/triage-results.tsv',
+  'data/liveness-observations.tsv',
+];
+for (const sample of legitimateWrites) {
+  check(!deniedFor('Edit', sample), `sandbox leaves legitimate Edit target open: ${sample}`);
+  check(!deniedFor('Write', sample), `sandbox leaves legitimate Write target open: ${sample}`);
+}
+
 const agentSrc = read('dashboard-web/server/routes/agent.mjs');
 check(/eval-agent-sandbox\.settings\.json/.test(agentSrc) && /--settings/.test(agentSrc),
   'agent.mjs loads the sandbox settings file');
@@ -206,6 +268,13 @@ check(!/'--disallowedTools',\s*'Bash'/.test(agentSrc),
 // the next-jd.mjs Bash allow that was the sandbox's last remaining exec foothold.
 check(/reserveReportNumbers/.test(agentSrc) && /issueJd/.test(agentSrc),
   'agent.mjs reserves report numbers server-side (issueJd) instead of shelling out');
+
+const bundleSrc = read('installer/build-bundle.ps1');
+check((bundleSrc.match(/Test-GitInstallerIntegrity/g) || []).length === 3,
+  'bundle build defines and invokes one Git installer integrity check twice');
+check(/ci --omit=dev --ignore-scripts/.test(bundleSrc) && /dashboard-web'\) ci --ignore-scripts/.test(bundleSrc),
+  'bundle app installs use npm ci with lifecycle scripts disabled');
+check(/Inno Setup 7\\ISCC\.exe/.test(bundleSrc) && /Next: & `"\$IsccExe/.test(bundleSrc), 'bundle build prints the exact ISCC command to run next');
 
 // ── C5: loopback-only Host-header allow-list ahead of routing ─────────────────
 const idxSrc = read('dashboard-web/server/index.mjs');

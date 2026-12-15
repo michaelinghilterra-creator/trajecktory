@@ -23,7 +23,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { ROOT_DIR, DATA_DIR } from '../config.mjs';
+import { DATA_DIR, OUTREACH_TEMPLATES_PATH } from '../config.mjs';
 import { INFLUENCE_RANK } from '../../../lib/influence-tier.mjs';
 import { normalizeForMatch } from '../../../lib/scan-core.mjs';
 import { localToday } from '../../../lib/log-writes.mjs';
@@ -102,14 +102,31 @@ export function suggestSequenceId(contact, { channel = 'email' } = {}) {
 
 // DATA_DIR, never ROOT_DIR + 'data'. See tests/data-dir-sandbox.test.mjs.
 const SEQUENCES_PATH = path.join(DATA_DIR, 'contact-sequences.json');
-const TEMPLATES_PATH = path.join(ROOT_DIR, 'templates', 'outreach-sequences.json');
+const EMPTY_TEMPLATES = Object.freeze([]);
+let templatesCache = null;
+
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value)) deepFreeze(child);
+  return value;
+}
 
 // Load the static template library. Returns [] if the file is missing.
 function loadTemplates() {
   try {
-    const raw = JSON.parse(fs.readFileSync(TEMPLATES_PATH, 'utf8'));
-    return Array.isArray(raw.sequences) ? raw.sequences : [];
-  } catch { return []; }
+    const stat = fs.statSync(OUTREACH_TEMPLATES_PATH);
+    if (templatesCache && templatesCache.mtimeMs === stat.mtimeMs && templatesCache.size === stat.size) {
+      return templatesCache.templates;
+    }
+    const raw = JSON.parse(fs.readFileSync(OUTREACH_TEMPLATES_PATH, 'utf8'));
+    const templates = deepFreeze(Array.isArray(raw.sequences) ? raw.sequences : []);
+    templatesCache = { mtimeMs: stat.mtimeMs, size: stat.size, templates };
+    return templates;
+  } catch {
+    templatesCache = null;
+    return EMPTY_TEMPLATES;
+  }
 }
 
 function readSequences() {

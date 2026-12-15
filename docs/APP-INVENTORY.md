@@ -18,13 +18,10 @@ This reference describes the dashboard as implemented. It is intended for a desi
 - Pipeline
   - Overview
   - Roles
-    - Active
-    - All
   - Discovery
-    - Pending
-    - Gated
-    - Evaluating
+    - Pending live
     - Cyber watch
+    - Board health
   - Analytics
   - Role Drawer (per-role panel)
     - Overview / Score explainer

@@ -71,8 +71,8 @@ the few roles worth it and the people who can actually help.
 
 ## What it does for you
 
-- **Saves you time on the wrong roles.** It scans job boards (Greenhouse, Ashby, Lever, company
-  pages), scores every posting against your actual CV with a structured A-to-G report, and tells you
+- **Saves you time on the wrong roles.** It scans job boards (Greenhouse, Ashby, Lever, Workday,
+  SmartRecruiters, Workable and BambooHR), scores every posting against your actual CV with a structured A-to-G report, and tells you
   which handful is worth your energy. It recommends against anything below a real fit, because your
   time and the recruiter's are both worth respecting.
 - **Tailors each application, for real.** One click produces an ATS-clean Word resume and cover
@@ -81,17 +81,17 @@ the few roles worth it and the people who can actually help.
 - **Makes sure nothing goes cold.** It schedules your follow-ups on a sensible cadence, shows you at
   a glance who is overdue and who to give up on, and drafts the nudge for you. The thread you would
   have forgotten is the one it surfaces.
-- **Finds and works the right contacts.** An in-network (target-talent) CRM, a
-  LinkedIn connection queue for people you can only reach there, and LinkedIn and X posts drafted in
-  your voice and scheduled through Buffer, so you build inbound while you work outbound.
+- **Finds and works the right contacts.** One ranked queue of recruiters,
+  decision makers and people you already know, with a drafted email or LinkedIn note for each, and
+  LinkedIn posts drafted in your voice and scheduled through Buffer, so you build inbound while you work outbound.
 - **Reads your inbox so you do not have to.** An optional, read-only Gmail connection catches
   replies and bounces, logs each against the right application, and drafts your response. It never
   sends anything on its own.
 - **Every AI-written message is yours to edit.** Outreach emails, LinkedIn notes, follow-ups, posts:
   each one lands in an editable field, and you tweak it before it goes anywhere. Nothing is a black
   box you have to accept.
-- **Coaches you with honest numbers.** A weekly scorecard measures the inputs you control against
-  floors and your outcomes against sourced benchmarks. Conversion is reported by the furthest stage
+- **Coaches you with honest numbers.** A weekly scorecard measures the inputs you control against floors
+  and shows what your applications turned into. Conversion is reported by the furthest stage
   each role ever reached, thin samples are flagged as too few to rate rather than guessed, and there
   are no fabricated benchmarks anywhere.
 - **Preps you for the room.** Per-company interview prep opens as a glance (who, when, the opening,
@@ -104,37 +104,36 @@ the few roles worth it and the people who can actually help.
 ## Local, private, yours
 
 Everything runs on `http://localhost:3333`, bound to `127.0.0.1`. Your CV, contacts, tracker, and
-mail stay on your machine and are sent only to the AI provider you choose. No cloud, no database, no
-telemetry, no account. The tool works for you and answers to you.
+mail stay on your machine and are sent only to the AI provider you choose. No cloud, no telemetry, no
+account with us. The tool works for you and answers to you.
 
 ## Getting Started
 
 Two ways to run trajecktory. Both need one thing and one thing only: a paid
-[Claude](https://claude.ai) plan (Pro or Max). Everything else is either bundled for you or a single
+[Claude](https://claude.com/pricing) plan (Pro or higher). Everything else is either bundled for you or a single
 copy-paste block below.
 
 ### Option 1: Windows installer (easiest, nothing to set up)
 
 1. **Download** the installer from the
-   **[latest release](https://github.com/michaelinghilterra-creator/trajecktory/releases/latest)**.
-   Its name starts `trajecktory-setup-` and ends in the version number, so grab the newest one. It
+   **[releases page](https://github.com/michaelinghilterra-creator/trajecktory/releases)**. Its name starts
+   `trajecktory-setup-`. Not every release carries one, so take the newest that does: it updates itself. It
    bundles Node, Chromium, Claude Code, and Git, so you install nothing else.
 2. **Run it** (a few clicks). It is not code-signed yet, so Windows SmartScreen may warn "unknown
-   publisher": click **More info -> Run anyway**. If it asks you to restart, do it (that puts Git on
-   your PATH, which Claude Code needs).
+   publisher": click **More info -> Run anyway**. **Restart your PC once** when it finishes, so
+   Claude Code can find the bundled Git.
 3. **Open trajecktory** from the desktop or Start Menu shortcut. It opens at
    `http://localhost:3333`.
 4. **Sign in to Claude once**, then work the in-app **Launchpad** (it walks you through your CV,
    profile, and target companies with a readiness meter).
 
-New to all of this? The three illustrated PDF guides, attached to every
-[release](https://github.com/michaelinghilterra-creator/trajecktory/releases/latest), walk you
-through it screen by screen: *Setting up Claude*, *Installing trajecktory*, and *Using trajecktory
-day to day*. The same day-to-day guide is built into the app under **Setup -> Day-to-day guide**.
+New to all of this? The illustrated **install guide PDF**, attached next to the installer, walks you from
+creating a Claude account to your first scored job. After that, the day-to-day guide is built into the app
+under **Setup -> Day-to-day guide**.
 
 ### Option 2: Run from source (macOS / Linux / Windows, for developers)
 
-**Prerequisites:** Node.js 24.21 or newer (the version CI and the bundled runtime use), Git, and [Claude Code](https://claude.ai/code) installed and signed in (`claude login`).
+**Prerequisites:** Node.js 24.21 or newer (the version CI and the bundled runtime use), Git, and [Claude Code](https://claude.ai/code) installed and signed in (`claude auth login`).
 
 ```bash
 # 1. Clone and install
@@ -153,8 +152,8 @@ Open the dashboard and the **Launchpad** walks you through adding your CV, profi
 companies. Run `node doctor.mjs` anytime to validate prerequisites. Fuller from-source notes:
 **[docs/SETUP.md](docs/SETUP.md)**.
 
-> **Credentials:** Evaluate, Scan, and every AI writing draft run on **your own Claude Pro/Max
-> login** (via the bundled `claude` CLI, no per-use cost), so **no Anthropic API key is required**.
+> **Credentials:** Evaluate, Scan, and every AI writing draft run on **your own Claude
+> plan** (via the bundled `claude` CLI, no per-use cost), so **no Anthropic API key is required**.
 > Adding one is only an optional, faster path for the writing features. Nothing is shared with anyone.
 
 ## First run: what to expect
@@ -163,8 +162,7 @@ From download to your first evaluated role. The installer and the in-app Launchp
 lifting; you mostly review and confirm.
 
 1. **Install.** Run the installer (a few clicks; it bundles Node, Chromium, Claude Code, and Git).
-   If SmartScreen warns "unknown publisher," click **More info -> Run anyway**. Restart if it asks
-   (that puts Git on your PATH).
+   If SmartScreen warns "unknown publisher," click **More info -> Run anyway**. Restart your PC once when it finishes.
 2. **Launch.** Open trajecktory from the desktop or Start Menu shortcut, or tell Claude in Code mode
    "Start the live dashboard." It opens at http://localhost:3333.
 3. **Take any update.** If an "Update available" banner appears, click **Update now**. It is
@@ -176,33 +174,38 @@ lifting; you mostly review and confirm.
    and Scan run, on your own Claude plan. No Anthropic API key is required; adding one is only an
    optional, faster path for the writing features.
 6. **Run your first search.** From the sidebar: API Scan (free, no AI) pulls fresh roles from the job
-   boards, then the liveness gate removes dead postings before evaluation. Review the queue, evaluate the strongest roles, and let trajecktory tailor a
-   resume and cover letter, and track it. It schedules the follow-ups.
+   boards, then the liveness gate flags closed postings and sets aside repeats. Evaluate the strongest roles,
+   let trajecktory tailor a resume and cover letter, and track it. It schedules the follow-ups.
 
-Fuller walkthrough: **[docs/onboarding/first-run.md](docs/onboarding/first-run.md)**. Illustrated
-guides: **[docs/onboarding](docs/onboarding)**.
+Fuller walkthrough: **[docs/onboarding/first-run.md](docs/onboarding/first-run.md)**. The illustrated
+install guide PDF is attached to the release that carries the installer.
 
 ## The dashboard, tab by tab
 
-- **Today** a weekly time-blocked cadence, a focus timer, a streak, and your to-dos.
-- **Overview** your weekly scorecard: inputs (verified touches, connects, cadence, screens booked)
-  against floors, outcomes (warm vs cold reply, expired-before-action) against sourced benchmarks.
-- **Pipeline & Tracker** browse, filter, and sort every application; a per-role drawer renders the
-  full A-to-G evaluation as a cheat sheet.
-- **Follow-Ups** the stale-thread action queue, with coach intelligence on what is overdue and a
-  drafted, editable nudge for each.
-- **Contacts** an in-network (target-talent) contact CRM plus your referral network, with
-  AI-drafted, voice-matched, editable outreach.
-- **Social** a Visibility tracker (your LinkedIn Social Selling Index), a connection queue, an engagement drafter, and a **Posts** composer:
-  write your own or have Claude draft them, edit either, queue them, and schedule to LinkedIn and X
-  through Buffer.
-- **Interview** per-company prep and a live "click a cue" board for the round you are about to run.
-- **Insights** honest coaching analytics, plus an optional Gmail sync that logs replies and bounces.
+- **Today** your time blocks with a focus timer, a streak, to-dos, and your Google Calendar if you
+  connect it.
+- **AI Coach** a chat that can see your whole pipeline and answer "what should I do today?"
+- **Pipeline** four views. **Overview** is this week against your floors and what your applications
+  turned into. **Roles** is every role in one table, and a click opens the full evaluation.
+  **Discovery** is the queue of scanned roles and the health of the job boards you track.
+  **Analytics** shows what is converting and where replies go quiet.
+- **Network** follow-ups in one ranked queue, plus referrals, decision makers, recruiters (TA
+  Outreach) and influencers. Every message is drafted for you, editable, and sent by you.
+- **Social** LinkedIn posts you write or have drafted, scheduled through Buffer, with a tracker for
+  how each one did.
+- **Interview** per-company prep, a live "click a cue" board for the call, and a debrief after it.
+- **Insights** a weekly review against your floors, an optional read-only Gmail sync that files
+  replies and bounces, and an honest read on what is working.
+- **Setup** the Launchpad, deeper customization, the day-to-day guide, a work-search activity log
+  you can export, and models and cost.
+
+Nine color themes, three of them light. Everything works from the keyboard, and **Ctrl+K** opens a
+command palette.
 
 ## How it works
 
 1. **Onboard** in the Launchpad: add your CV, profile, and target roles.
-2. **Scan** portals (or paste a single job URL); dead postings are liveness-gated out before any AI
+2. **Scan** portals (or paste a single job URL); repeats and jobs you already judged are set aside before any AI
    spend.
 3. **Evaluate** Claude reads each posting against your CV (reasoning about fit, not keyword
    matching) and writes a structured report. The headline score is derived by code from keyed
@@ -225,7 +228,7 @@ OpenCode: paste a job URL or use the slash commands. See [docs/SETUP.md](docs/SE
 - **CV:** docx generation via adm-zip slot-swap and per-JD bullet tailoring, preserving your master
   template byte-for-byte outside the parts it tailors.
 - **Scanner:** Playwright + ATS APIs.
-- **Data:** local Markdown + YAML + TSV. No database, no cloud, no telemetry.
+- **Data:** local Markdown + YAML + TSV, with an optional local SQLite history. No cloud, no telemetry.
 
 ## Origin
 

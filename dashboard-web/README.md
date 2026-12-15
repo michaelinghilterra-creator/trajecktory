@@ -19,14 +19,17 @@ npm start        # builds the UI, then starts the server
 
 Then open the URL shown in the terminal (default `http://localhost:3333`).
 
+The per-start `x-tjk-token` value is shown only in an interactive terminal. Set
+`TJK_PRINT_TOKEN=1` when a non-interactive launcher or CLI session must print it.
+The token is written directly to stdout and is not copied into `logs/server.log`.
+
 Scripts:
 - `npm start` — `node build.mjs` then `node server/index.mjs`
 - `npm run build` — transpile `src/*.jsx` to `src/dist/` (esbuild)
 - `npm run dev` — same as start (rebuild + serve)
-- `npm run dev:demo` — serve synthetic demo data (`DEMO=1`, reads `data/demo/`)
 
-It binds to `127.0.0.1` only. Set `HOST=0.0.0.0` to expose it on your LAN
-(it has no password). Set `PORT` to change the port.
+It binds to `127.0.0.1` only and has no password. It refuses requests from any other address,
+so it cannot be used from another computer. Set `PORT` to change the port.
 
 ## Configuration
 
@@ -46,15 +49,16 @@ at startup. The token rotates on restart, so reload the page after restarting.
 - **`server/index.mjs`** — Express server. Reads `data/applications.md` through
   the shared canonical parser (`../lib/tracker.mjs`), enriches each row from the
   matching report header (comp, domain, legitimacy, source), and serves the API
-  plus the static UI. `DEMO=1` repoints all data paths to `data/demo`.
+  plus the static UI. `TJK_DATA_DIR` points it at another
+  data folder.
 - **`server/parser.mjs` / `server/v1-loader.mjs`** — evaluation-report parsers
   (report body and v1 JSON-frontmatter reports) used for the drawer detail view.
 - **`build.mjs`** — esbuild transpiles each `src/*.jsx` file to `src/dist/`
-  (per-file IIFE, `bundle:false`). React is loaded from a CDN in `src/index.html`.
+  (per-file IIFE, `bundle:false`). React is bundled locally into `dist/`, with no CDN.
 - **`src/`** — the React UI: `app.jsx` (root + view switcher), `pipeline.jsx`,
-  `drawer.jsx` (the rich report drawer), `analytics.jsx`, `launchpad.jsx`,
-  `recruiters.jsx`, `followups.jsx`, shared helpers, and `styles.css` (design
-  tokens live here).
+  (also holds the report drawer), `network.jsx`, `followups.jsx`, `interview.jsx`,
+  `review.jsx`, `launchpad.jsx`, `guide.jsx`, shared helpers, and `styles.css`
+  (design tokens live here).
 - **`src/brand/`** — logo and wordmark assets.
 
 ## Data source of truth

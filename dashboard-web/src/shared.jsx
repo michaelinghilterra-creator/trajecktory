@@ -1,6 +1,20 @@
 // Shared components: Sidebar, Topbar, pills, drawer, command palette, toasts
 const { useState: useStateS, useEffect: useEffectS, useRef: useRefS, useMemo: useMemoS } = React;
 
+window.tjkPressable = function tjkPressable(onPress) {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: onPress,
+    onKeyDown(event) {
+      if (event.target !== event.currentTarget || event.target.closest('input, button, a')) return;
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      onPress(event);
+    },
+  };
+};
+
 // ---------- User identity (for draft signature blocks) ----------
 // Populated by app.jsx from GET /api/identity so the client bundle hardcodes no
 // name / email / phone. Read lazily at click time; falls back to empty strings
@@ -647,11 +661,11 @@ window.Sidebar = function Sidebar({ tab, setTab, stats, setupState, onDataChange
       <div className="nav-group">
         <div className="nav-label">Navigate</div>
         {items.map(it => (
-          <div key={it.key} className={`nav-item ${tab === it.key ? "active" : ""}`} onClick={() => setTab(it.key)}>
+          <div key={it.key} className={`nav-item ${tab === it.key ? "active" : ""}`} {...window.tjkPressable(() => setTab(it.key))} aria-current={tab === it.key ? 'page' : undefined}>
             <span className="mono" style={{ width: 14, textAlign: "center", color: tab === it.key ? "var(--accent)" : "inherit" }}>{it.icon}</span>
             <span>{it.label}</span>
             {it.badge ? (
-              <span className="kbd" style={{ background: "var(--accent)", color: "#0a0a0c", borderColor: "var(--accent)", fontWeight: 700 }}>{it.badge}</span>
+              <span className="kbd" style={{ background: "var(--accent)", color: "var(--on-accent)", borderColor: "var(--accent)", fontWeight: 700 }}>{it.badge}</span>
             ) : it.attention === "reconnect" ? (
               <span className="kbd" title="Gmail connection expired. Reconnect to resume catching replies and bounces"
                 style={{ background: "var(--red)", color: "#fff", borderColor: "var(--red)", fontWeight: 700 }}>!</span>
@@ -699,7 +713,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
   const pollersRef = useRef({});
 
   // Agent Scan and Evaluate Pipeline spawn the bundled Claude CLI, which needs a
-  // one-time `claude login`. The sign-in control lives here, next to the steps
+  // one-time sign-in (`claude auth login`). The sign-in control lives here, next to the steps
   // that use it (it used to be buried in the Setup First-Evaluation step).
   useEffect(() => {
     const check = () => fetch('/api/claude-status').then(r => r.json())
@@ -749,7 +763,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
       if (res.error) { setClaudeLoginMsg(res.error); return; }
       setClaudeLoginMsg(res.bundled
         ? 'A console window opened. Follow its prompts to sign in, then run Agent Scan or Evaluate Pipeline.'
-        : 'Tried to open a sign-in console. If nothing appeared, open a terminal and run "claude login" once.');
+        : 'Tried to open a sign-in console. If nothing appeared, open a terminal and run "claude auth login" once.');
     }).catch(() => setClaudeLoginMsg('Could not open the sign-in window.'));
   }
 
@@ -805,17 +819,17 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
   // ADVANCED_ORDER below decide what shows where.
   const STEPS = [
     { id: 'discover',  label: 'Expand Coverage',     hint: 'Register new companies',    type: 'auto'   },
-    { id: 'api-scan',  label: 'API Scan',            hint: 'Greenhouse/Ashby/Lever',    type: 'auto'   },
+    { id: 'api-scan',  label: 'API Scan',            hint: 'Reads job boards, free',    type: 'auto'   },
     { id: 'cli-scan',  label: 'Agent Scan',          hint: 'Widen via Claude search',   type: 'agent', mode: 'scan',
       command: '/trajecktory scan' },
-    { id: 'gate',      label: 'Liveness Gate',       hint: 'Drop dead URLs first',      type: 'auto'   },
+    { id: 'gate',      label: 'Liveness Gate',       hint: 'Flags closed jobs',      type: 'auto'   },
     { id: 'cli-eval',  label: 'Evaluate',            hint: 'Full reports, rolling',      type: 'agent', mode: 'pipeline',
       command: '/trajecktory pipeline' },
     { id: 'derive',    label: 'Derive Scores',       hint: 'Compute report scores',       type: 'auto'   },
     // ── Advanced (collapsed by default) ─────────────────────────────────────────
     { id: 'merge',     label: 'Merge Tracker',       hint: 'TSVs → applications.md',     type: 'auto',  section: 'advanced' },
-    { id: 'verify',    label: 'Verify Actionable',   hint: 'Safety-net dead links',      type: 'auto',  section: 'advanced' },
-    { id: 'health',    label: 'Health Check',        hint: 'Report parser drift',        type: 'auto',  section: 'advanced' },
+    { id: 'verify',    label: 'Verify Actionable',   hint: 'Re-checks links, logs only',      type: 'auto',  section: 'advanced' },
+    { id: 'health',    label: 'Health Check',        hint: 'Checks your tracker and reports for problems', type: 'auto', section: 'advanced' },
   ];
 
   // Poll an agent job to completion, resilient to the server vanishing mid-run.
@@ -1103,7 +1117,10 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
           CLI's login, so the control lives here next to the steps that use it. */}
       <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--border)', fontSize: 11 }}>
         {claudeSignedIn ? (
-          <span style={{ color: 'var(--green)' }}>✓ Signed in to Claude</span>
+          <span style={{ color: 'var(--green)' }}>✓ Signed in to Claude{' '}
+            <button onClick={signInClaude} title="Use this if a run says the sign-in expired"
+              style={{ background: 'none', border: 'none', padding: 0, marginLeft: 4, color: 'var(--text-mute)', textDecoration: 'underline', fontSize: 11, cursor: 'pointer' }}>Sign in again</button>
+          </span>
         ) : (
           <button onClick={signInClaude}
             title="One-time sign-in so Agent Scan and Evaluate Pipeline can run"
@@ -1407,7 +1424,7 @@ window.WorkflowPanel = function WorkflowPanel({ onDataChanged }) {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
               <button className="btn ghost sm" onClick={() => setSpendGate(null)}>Cancel</button>
               {spendGate.n !== 0 && (
-                <button className="btn sm" style={{ background: 'var(--accent)', color: '#0a0a0c', border: '1px solid var(--accent)' }}
+                <button className="btn sm" style={{ background: 'var(--accent)', color: 'var(--on-accent)', border: '1px solid var(--accent)' }}
                   onClick={() => {
                     if (spendGate.dontAsk) { try { sessionStorage.setItem('trj.skipSpendGate', '1'); } catch {} }
                     const step = spendGate.step;
@@ -1539,7 +1556,7 @@ window.Topbar = function Topbar({ search, setSearch, searchPlaceholder, theme, s
       <div className="row" style={{ marginLeft: "auto", gap: 10 }}>
         <button className="btn ghost sm" onClick={openCmd} title="Command palette (⌘K)">
           <span style={{ opacity: 0.7 }}>⌘</span>K
-          <span style={{ marginLeft: 6, opacity: 0.8 }}>commands</span>
+          <span className="cmdk-note" style={{ marginLeft: 6, opacity: 0.8 }}>commands</span>
         </button>
 
         <div className="conn">
@@ -1616,7 +1633,7 @@ window.GmailSetupSteps = function GmailSetupSteps() {
     ['Create a project', 'At console.cloud.google.com. Any name. It is just a container.'],
     ['Enable the Gmail API', 'APIs & Services, Library, search Gmail API, Enable. Skip this and everything below still looks like it worked, then every mail check fails.'],
     ['Fill in the consent screen', 'User type External, your own address for the contact fields, and add your own address under Test users. Miss the test user and you get "access blocked" at the last step, with no explanation.'],
-    ['Add two permissions', 'gmail.readonly finds replies and bounces. gmail.compose lets the Draft buttons work. Add both or you will be back here.'],
+    ['Add the permissions', 'gmail.readonly finds replies and bounces. gmail.compose lets the Draft buttons work. Add both or you will be back here. For the Today calendar card, also enable the Google Calendar API and add calendar.readonly.'],
     ['Create the credentials', 'OAuth client ID, and set Application type to Desktop app. Not Web application: a desktop client works on any local port, so nothing has to be pre-registered and it keeps working when the port changes.'],
     ['Paste the two values', 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET into dashboard-web/.env, then restart the dashboard. It reads that file once at startup, so an edit made while it is running does nothing.'],
   ];
@@ -1829,7 +1846,7 @@ window.UpdateBanner = function UpdateBanner({ info, toast, onDismiss }) {
     borderRadius: 6, border: '1px solid var(--border, rgba(127,127,127,0.3))',
     cursor: 'pointer', background: 'transparent', color: 'inherit',
   };
-  const primary = { ...btn, background: 'var(--accent)', color: '#0a0a0c', borderColor: 'var(--accent)', fontWeight: 700 };
+  const primary = { ...btn, background: 'var(--accent)', color: 'var(--on-accent)', borderColor: 'var(--accent)', fontWeight: 700 };
 
   function applyUpdate() {
     if (info.requiresReinstall) {

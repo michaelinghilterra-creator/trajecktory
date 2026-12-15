@@ -48,14 +48,21 @@ Change any of these and something real breaks.
 | `0600` on the token file and `.env` | Another local account reading a mailbox credential |
 | Redaction of subprocess output before storage | A credential in a git error reaching the browser |
 | Integrity checks on bundled third-party binaries | A bad build machine shipping a bad binary to every user |
-| SSRF guard on the liveness probe (`lib/safe-url.mjs`) | A job URL from a board pointing the server-side probe at loopback / private / cloud-metadata addresses |
+| SSRF guard on every liveness browser request (`lib/safe-url.mjs`) | A job URL, redirect, or subrequest pointing the server-side probe at loopback, private, shared, multicast, reserved, or metadata addresses and internal-use hostnames |
 | Liveness probes launch sandboxed, installed Chrome first (`lib/sandboxed-chromium.mjs`) | A renderer exploit on a job page escaping a stale bundled Chromium that runs with the sandbox off |
 | Loopback-only Host-header allow-list ahead of routing | DNS rebinding: a rebound hostname that becomes same-origin and slips past the Origin-keyed CORS/token guards |
 | Client-side scheme allow-list on every data-derived link (`window.safeHref`) | A `javascript:` / `data:` URL in a tracker cell becoming a clickable XSS sink (React does not block it) |
 | Delimiter neutralization on scanned job fields (`lib/sanitize-cell.mjs`) | An attacker-controlled title/company/url forging extra pipeline or history rows the batch evaluator then reads |
-| Deny-list sandbox on the evaluation agent | A booby-trapped job posting talking the agent into editing server code/config/secrets or reading OAuth tokens |
+| Deny-list sandbox on the evaluation agent | A booby-trapped job posting talking the agent into editing executable code, browser assets, instructions, config, databases, tracker/contact stores, or secrets, or reading OAuth tokens |
+| Sandbox by default for batch evaluation | An unattended batch worker receiving unrestricted file and shell permissions unless the user explicitly passes `--unsafe` |
+| Correspondence header escaping | A message body forging a second Sent or Received entry in a contact log |
+| Linear capped job-text parsing and bounded JSON reads | Crafted HTML causing regex backtracking, or an ATS endpoint holding a fetch open or streaming an unbounded body |
+| Bundled-node ownership check in the stop script | A stale PID or reused dashboard port causing an unrelated process to be terminated |
 | Per-contact confirmation before a bounce flip | A forged "undeliverable" quietly removing a real contact from outreach |
 | Secret-pattern scan in the ship gate | A committed API key or token reaching the public repo and the git-archive installer payload |
+| Normalized guarded routes | Case and trailing slashes bypassing token checks on side-effect GETs |
+| Workday tenant and rebuilt-host validation | Crafted Workday URLs causing requests to loopback or another host |
+| Exact loopback origin matching, including port | Another local web app making guarded requests with dashboard cookies |
 
 ## Accepted risks, with reasoning
 
@@ -82,6 +89,14 @@ now refuses loopback, private, link-local, and cloud-metadata addresses before
 navigating (`lib/safe-url.mjs`). The residual, accepted part is narrow: a public
 hostname that resolves into private space is out of scope for a literal check and
 would need a resolve-then-check at fetch time.
+
+**The evaluation agent can read user data and fetch public web pages.** It can
+read the user's CV, profile, and tracker because those are required to evaluate
+a role. A malicious posting could try to make the agent send that text to a web
+page it fetches. The agent has no shell beyond the specifically listed commands,
+and token and key files are unreadable, which limits the data and mechanisms
+available to it. Per-site fetch limits are not in place. This exfiltration path is
+an accepted risk of the current agent design.
 
 **The Obsidian push disables TLS verification.** The Local REST API plugin serves
 a self-signed certificate on loopback, so verification cannot succeed and pinning
@@ -160,7 +175,7 @@ is [`security-review-2026-07.md`](security-review-2026-07.md).
 
 | Id | Severity | Fix | Where |
 |---|---|---|---|
-| C4 | High | Eval agent runs under a deny-list sandbox: no editing server code / config / `.env` / `.claude` / installer, no reading OAuth tokens or `*.pem`, even via Bash. Only `node next-jd.mjs` is allowed. Live-tested. | `routes/agent.mjs`, `eval-agent-sandbox.settings.json` |
+| C4 | High | Eval agent runs under a deny-list sandbox: no editing executable code, browser assets, instructions, config, databases, tracker/contact stores, `.env`, `.claude`, or installer files, and no reading OAuth tokens or `*.pem`, even via Bash. Only the narrowly listed `fetch-jd.mjs` and `scan.mjs` commands are allowed. | `routes/agent.mjs`, `eval-agent-sandbox.settings.json` |
 | C1 | Med | Ship gate scans every tracked file for eight secret/token formats (Anthropic, OpenAI, Google, GitHub, AWS, PEM). | `verify-no-pii.mjs` |
 | C2 | Med | `applications.mjs` report read routed through the containment guard. | `server/lib/applications.mjs` |
 | C5 | Med | Loopback-only Host-header allow-list ahead of routing (DNS rebinding). | `server/index.mjs` |

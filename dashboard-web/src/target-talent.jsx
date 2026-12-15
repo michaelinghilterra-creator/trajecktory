@@ -23,8 +23,8 @@ const TT_STATUS = [
   { id: "Replied", short: "Replied", color: "var(--cyan)", rgb: "34,211,238", stage: 3, pipeline: true },
   { id: "Meeting Scheduled", short: "Meeting", color: "var(--orange)", rgb: "245,158,11", stage: 4, pipeline: true },
   { id: "Connected", short: "Connected", color: "var(--green)", rgb: "34,197,94", stage: 5, pipeline: true },
-  { id: "Dormant", short: "Dormant", color: "#71717a", rgb: "113,113,122", stage: -1, pipeline: false },
-  { id: "Archived", short: "Archived", color: "#52525b", rgb: "82,82,91", stage: -1, pipeline: false },
+  { id: "Dormant", short: "Dormant", color: "var(--text-mute)", rgb: "113,113,122", stage: -1, pipeline: false },
+  { id: "Archived", short: "Archived", color: "var(--text-mute)", rgb: "82,82,91", stage: -1, pipeline: false },
 ];
 const TT_STATUS_MAP = Object.fromEntries(TT_STATUS.map(s => [s.id, s]));
 const TT_PIPELINE = TT_STATUS.filter(s => s.pipeline);
@@ -365,7 +365,7 @@ function ContactsTableView({ contacts, audience, otherCount, onOpen, selId, onRe
               style={{ position: "absolute", opacity: 0, width: 0, height: 0 }} />
             <span aria-hidden="true"
               style={{ width: 14, height: 14, border: "1.5px solid var(--border-2)", borderRadius: 3, display: "inline-grid", placeItems: "center", background: showArchived ? "var(--accent)" : "transparent", borderColor: showArchived ? "var(--accent)" : "var(--border-2)" }}>
-              {showArchived && <TIcon d={TI.check} size={9} style={{ color: "#15101f" }} stroke={3} />}
+              {showArchived && <TIcon d={TI.check} size={9} style={{ color: "var(--on-accent)" }} stroke={3} />}
             </span>
             Show archived ({archivedCount})
           </label>
@@ -878,7 +878,11 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
   // Pipeline drawer) owns ESC and one keypress doesn't collapse both layers.
   useEffect(() => {
     if (embedded) return;
-    const onKey = e => { if (e.key === "Escape" && !logModal && onClose) onClose(); };
+    const onKey = e => {
+      if (e.key !== "Escape") return;
+      if (logModal) setLogModal(null);
+      else if (onClose) onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, logModal, embedded]);
@@ -1129,7 +1133,7 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
           {cfg.kind === "ta"
             ? <StatusBadge status={data.status} size="sm" />
             : <span className="status-badge" style={{ color: cfg.statusColor(data.status), borderColor: "var(--border)", fontSize: 9.5, padding: "2px 8px" }}><span className="sb-dot" style={{ background: cfg.statusColor(data.status) }} />{data.status}</span>}
-          {data.link && <span className="tag" style={{ background: "rgba(34,211,238,0.14)", color: "#22d3ee" }}>Also TA · shared timeline</span>}
+          {data.link && <span className="tag" style={{ background: "rgba(34,211,238,0.14)", color: window.tjkInk('#22d3ee') }}>Also TA · shared timeline</span>}
           {data.relatedApps?.length > 0 && (
             <span className="tag accent">{data.relatedApps.length} related app{data.relatedApps.length !== 1 ? "s" : ""}</span>
           )}
@@ -1225,8 +1229,8 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
                   const bounced  = /EMAIL BOUNCED|bounced/i.test(n);
                   const unverified = !bounced && /email unverified|pattern-med|pattern-low|auto-synthesized/i.test(n);
                   if (!data.email && !bounced) return null;
-                  if (bounced) return <span style={{ marginLeft: 8, padding: "2px 6px", borderRadius: 4, background: "rgba(239,68,68,0.18)", color: "#fca5a5", fontSize: 10.5, fontWeight: 600, letterSpacing: 0.4 }} title="See notes for details">BOUNCED</span>;
-                  if (unverified) return <span style={{ marginLeft: 8, padding: "2px 6px", borderRadius: 4, background: "rgba(234,179,8,0.18)", color: "#fde68a", fontSize: 10.5, fontWeight: 600, letterSpacing: 0.4 }} title="Auto-synthesized. Confirm before sending">UNVERIFIED</span>;
+                  if (bounced) return <span style={{ marginLeft: 8, padding: "2px 6px", borderRadius: 4, background: "rgba(239,68,68,0.18)", color: window.tjkInk('#fca5a5'), fontSize: 10.5, fontWeight: 600, letterSpacing: 0.4 }} title="See notes for details">BOUNCED</span>;
+                  if (unverified) return <span style={{ marginLeft: 8, padding: "2px 6px", borderRadius: 4, background: "rgba(234,179,8,0.18)", color: window.tjkInk('#fde68a'), fontSize: 10.5, fontWeight: 600, letterSpacing: 0.4 }} title="Auto-synthesized. Confirm before sending">UNVERIFIED</span>;
                   return null;
                 })()}
               </span>
@@ -1421,7 +1425,7 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
                     <div className="mono" style={{ fontSize: 11, fontWeight: 700, marginBottom: 4, color: "var(--text-mute)" }}>Current draft</div>
                     {draftResult.review?.score != null && (
                       <div>
-                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} onClick={() => setShowOrigDims(s => !s)}>
+                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} {...window.tjkPressable(() => setShowOrigDims(s => !s))}>
                           {draftResult.review.score}/100 <span style={{ fontSize: 10 }}>{showOrigDims ? "▲" : "▼"}</span>
                         </div>
                         {showOrigDims && Array.isArray(draftResult.review.dimensions) && draftResult.review.dimensions.length > 0 && (
@@ -1450,7 +1454,7 @@ function ContactPanel({ id, onClose, onUpdate, embedded = false, cfg = CONTACT_C
                     <div className="mono" style={{ fontSize: 11, fontWeight: 700, marginBottom: 4, color: "var(--text-mute)" }}>Proposed rewrite</div>
                     {typeof proposedDraft.newScore === "number" && (
                       <div>
-                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} onClick={() => setShowProposedDims(s => !s)}>
+                        <div className="mono" style={{ fontSize: 11, marginBottom: 4, color: "var(--text-mute)", cursor: "pointer", userSelect: "none", display: "inline-flex", alignItems: "center", gap: 4 }} {...window.tjkPressable(() => setShowProposedDims(s => !s))}>
                           Improved: {Math.round(proposedDraft.newScore)}/100
                           {typeof proposedDraft.originalScore === "number" && (() => {
                             const delta = Math.round(proposedDraft.newScore - proposedDraft.originalScore);
@@ -1630,9 +1634,9 @@ function TTDrawer({ id, onClose, onUpdate }) {
 // ── Reconcile modal ──────────────────────────────────────────────────────────
 function RecRow({ checked, onToggle, av, name, meta, reason, right }) {
   return (
-    <div className={"rec-row" + (checked ? " on" : "")} onClick={onToggle}>
+    <div className={"rec-row" + (checked ? " on" : "")} {...window.tjkPressable(onToggle)}>
       <span style={{ width: 16, height: 16, border: "1.5px solid var(--border-2)", borderRadius: 4, display: "grid", placeItems: "center", background: checked ? "var(--accent)" : "transparent", borderColor: checked ? "var(--accent)" : "var(--border-2)" }}>
-        {checked && <TIcon d={TI.check} size={10} style={{ color: "#15101f" }} stroke={3} />}
+        {checked && <TIcon d={TI.check} size={10} style={{ color: "var(--on-accent)" }} stroke={3} />}
       </span>
       <span className="mono-av sm" style={{ background: "var(--panel)", color: "var(--accent)", borderRadius: 7 }}>{av}</span>
       <div style={{ minWidth: 0 }}>
@@ -1864,6 +1868,13 @@ function ReconcileModal({ onClose, onApplied, initialMode, action } = {}) {
   const reloadTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(reloadTimer.current), []);
+  useEffect(() => {
+    const closeOnEscape = event => {
+      if (event.key === 'Escape' && !scanning && !loading) onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [loading, scanning, onClose]);
   const previewUrl = `/api/tt-reconcile/preview?mode=${initialMode}${action ? `&part=${action}` : ""}`;
 
   const absorbDiscoverJob = useCallback(job => {

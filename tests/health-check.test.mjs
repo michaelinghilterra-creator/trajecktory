@@ -22,4 +22,12 @@ assert.match(result.summary, /verify-report-derivation\.mjs: Example Co derivati
 const clean = aggregateHealthChecks(['verify-reports.mjs'], () => ({ status: 0, stdout: '0 warnings\n', stderr: '' }));
 assert.equal(clean.ok, true, 'a zero warnings line is not treated as a warning');
 
+const ceiling = aggregateHealthChecks(['verify-ceiling-basis.mjs'], () => ({
+  status: 1,
+  stdout: 'checked 2 reports with a score ceiling since 2030-01-01: 2 missing a ceilingBasis\nmissing: 900001, 900002\nremedy: set ceilingBasis in the report frontmatter\n',
+  stderr: '',
+}));
+assert.match(ceiling.summary, /missing: 900001, 900002/);
+assert.match(ceiling.summary, /remedy: set ceilingBasis/);
+
 console.log('health check aggregation tests passed');

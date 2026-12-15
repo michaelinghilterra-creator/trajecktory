@@ -37,6 +37,7 @@ import { markDone, sourceUrlOf } from './lib/pipeline.mjs';
 import { localToday, logWritesEnabled, openDataStore, writeTableText } from './lib/log-writes.mjs';
 import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 import { enforceArgs } from './lib/cli-args.mjs';
+import { appendMergeDrops } from './lib/merge-drops.mjs';
 
 const invokedDirectly = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (invokedDirectly) {
@@ -877,13 +878,11 @@ if (!DRY_RUN) {
     // Append-only ledger. Nothing may leave this script without a trace, so a
     // dropped evaluation can be found and reinstated later by a human who
     // disagrees with the call.
-    const header = 'date\tdroppedNum\tkeptNum\tcompany\trole\treason\tfile\n';
-    const rows = drops.map(d => [
-      d.addition.date, d.addition.num, d.keptNum,
-      d.addition.company, d.addition.role, d.reason, d.addition._file || '',
-    ].map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n') + '\n';
-    if (!existsSync(DROPS_LOG)) writeFileSync(DROPS_LOG, header, 'utf-8');
-    appendFileSync(DROPS_LOG, rows, 'utf-8');
+    appendMergeDrops(DROPS_LOG, drops.map(d => ({
+      date: d.addition.date, reason: d.reason, priorNum: d.keptNum,
+      company: d.addition.company, role: d.addition.role,
+      droppedNum: d.addition.num, file: d.addition._file || '',
+    })));
     console.log(`📝 Logged ${drops.length} dropped addition${drops.length === 1 ? '' : 's'} to ${basename(DROPS_LOG)} (TSVs in tracker-additions/dropped/)`);
   }
 

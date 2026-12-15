@@ -10,7 +10,7 @@ trajecktory is an open source project maintained in limited time. Here's how to 
 | **Feature idea** | [GitHub Issues](https://github.com/michaelinghilterra-creator/trajecktory/issues) — use the Feature Request template |
 | **How do I...?** | [GitHub Discussions](https://github.com/michaelinghilterra-creator/trajecktory/discussions) |
 | **Setup help** | Check [docs/SETUP.md](docs/SETUP.md) first, then ask in [GitHub Discussions](https://github.com/michaelinghilterra-creator/trajecktory/discussions) |
-| **Security vulnerability** | Email michaelinghilterra@gmail.com — see [SECURITY.md](SECURITY.md) |
+| **Security vulnerability** | Report it privately from the repository's **Security** tab. See [SECURITY.md](SECURITY.md) |
 
 ## Before opening an issue
 

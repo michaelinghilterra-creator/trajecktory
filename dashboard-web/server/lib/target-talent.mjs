@@ -9,7 +9,7 @@ import { resolveInfluenceTier, setInfluenceTier } from '../../../lib/influence-t
 import { parseProvenance } from '../../../lib/stakeholder-additions.mjs';
 import { readLinkedInMap } from './tt-linkedin.mjs';
 import { parseCorrespondence, formatCorrespondence } from './correspondence-format.mjs';
-import { appendEventsWithEffects, findTableRowsByKey, renderLegacyFile, tableRows } from '../../../lib/legacy-files.mjs';
+import { appendEventsWithEffects, findTableRowsByKey, renderLegacyFile, scopedValue, tableRows } from '../../../lib/legacy-files.mjs';
 import { localToday, logWritesEnabled, withLogRead, withLogWrite } from '../../../lib/log-writes.mjs';
 
 // A quarter is long enough that a leadership change is likely, and short enough
@@ -101,7 +101,15 @@ export function parseTargetTalentText(text, liMap = {}) {
   return rows;
 }
 
-function parseTargetTalentMd() {
+function cloneTargetRows(rows) {
+  return rows.map(row => ({
+    ...row,
+    verified: row.verified ? { ...row.verified } : row.verified,
+    provenance: row.provenance ? { ...row.provenance } : row.provenance,
+  }));
+}
+
+function readTargetTalentRows() {
   if (!fs.existsSync(TARGET_TALENT_MD)) return [];
   const text = fs.readFileSync(TARGET_TALENT_MD, 'utf8');
   // LinkedIn connection state lives in a sidecar keyed by id. Read it once here
@@ -111,16 +119,31 @@ function parseTargetTalentMd() {
   return parseTargetTalentText(text, liMap);
 }
 
+function parseTargetTalentMd() {
+  if (logWritesEnabled(DATA_DIR)) {
+    return withLogRead(DATA_DIR, store => cloneTargetRows(
+      scopedValue(store, 'parsed:target-talent.md', readTargetTalentRows),
+    ));
+  }
+  return cloneTargetRows(readTargetTalentRows());
+}
+
+const cloneMessages = messages => messages.map(message => ({ ...message }));
+
 function readTTCorrespondence(id) {
   if (logWritesEnabled(DATA_DIR)) {
     return withLogRead(DATA_DIR, store => {
-      const text = renderLegacyFile(store, `target-talent-correspondence/${id}.md`);
-      return text === null ? [] : parseCorrespondence(text);
+      const file = `target-talent-correspondence/${id}.md`;
+      const messages = scopedValue(store, `parsed:${file}`, () => {
+        const text = renderLegacyFile(store, file);
+        return text === null ? [] : parseCorrespondence(text);
+      });
+      return cloneMessages(messages);
     });
   }
   const f = path.join(TT_CORR_DIR, `${id}.md`);
   if (!fs.existsSync(f)) return [];
-  return parseCorrespondence(fs.readFileSync(f, 'utf8'));
+  return cloneMessages(parseCorrespondence(fs.readFileSync(f, 'utf8')));
 }
 
 function writeTTCorrespondence(id, messages) {

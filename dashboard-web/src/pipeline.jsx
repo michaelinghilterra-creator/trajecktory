@@ -30,10 +30,10 @@ class DrawerTabBoundary extends React.Component {
 const STATUS = [
   { id: 'Evaluated',     short: 'Eval',    color: 'var(--accent)', hex: '#a78bfa', rgb: '167,139,250', stage: 0, icon: '◆' },
   { id: 'Applied',       short: 'Applied', color: 'var(--blue)',   hex: '#60a5fa', rgb: '96,165,250',  stage: 1, icon: '↗' },
-  { id: 'Phone Screen',  short: 'Screen',  color: '#fcd34d',       hex: '#fcd34d', rgb: '252,211,77',  stage: 2, icon: '☎' },
-  { id: '1st Interview', short: '1st',     color: '#fbbf24',       hex: '#fbbf24', rgb: '251,191,36',  stage: 3, icon: '①' },
+  { id: 'Phone Screen',  short: 'Screen',  color: window.tjkInk('#fcd34d'),       hex: '#fcd34d', rgb: '252,211,77',  stage: 2, icon: '☎' },
+  { id: '1st Interview', short: '1st',     color: window.tjkInk('#fbbf24'),       hex: '#fbbf24', rgb: '251,191,36',  stage: 3, icon: '①' },
   { id: '2nd Interview', short: '2nd',     color: 'var(--orange)', hex: '#f59e0b', rgb: '245,158,11',  stage: 4, icon: '②' },
-  { id: '3rd Interview', short: '3rd',     color: '#f97316',       hex: '#f97316', rgb: '249,115,22',  stage: 5, icon: '③' },
+  { id: '3rd Interview', short: '3rd',     color: window.tjkInk('#f97316'),       hex: '#f97316', rgb: '249,115,22',  stage: 5, icon: '③' },
   { id: 'Offer',         short: 'Offer',   color: 'var(--green)',  hex: '#22c55e', rgb: '34,197,94',   stage: 6, icon: '★' },
 ];
 const STATUS_MAP = Object.fromEntries(STATUS.map(s => [s.id, s]));
@@ -1267,7 +1267,7 @@ function PipelineDrawer({ app, onClose, onAction, onStatusChange, isStale = () =
 
           {/* Engine attribution banner */}
           <div className="rp-engine">
-            <span className="ico" style={{ background: `rgba(${engMeta.rgb},0.14)`, color: engMeta.hex }}>
+            <span className="ico" style={{ background: `rgba(${engMeta.rgb},0.14)`, color: window.tjkInk(engMeta.hex) }}>
               <PIcon d={PI.zap} size={15} />
             </span>
             <span className="tx">

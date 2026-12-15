@@ -34,7 +34,11 @@ export function aggregateHealthChecks(checks, runCheck) {
     const lines = outputLines(child);
     const warning = warningLine(lines);
     const failed = child.status !== 0 || Boolean(child.error);
-    const firstFlag = warning || (failed ? (lines[0] || child.error?.message || `exit ${child.status}`) : null);
+    let firstFlag = warning || (failed ? (lines[0] || child.error?.message || `exit ${child.status}`) : null);
+    if (name === 'verify-ceiling-basis.mjs' && failed) {
+      const details = lines.filter(line => /^(?:missing:|invalid:|remedy:)/i.test(line));
+      firstFlag = [firstFlag, ...details].filter(Boolean).join(' ');
+    }
     return { name, status: child.status, failed, warning, firstFlag, lines };
   });
   const flagged = results.filter(result => result.failed || result.warning);

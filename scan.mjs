@@ -28,6 +28,7 @@ import { createWorkdayPacer } from './lib/workday-pacer.mjs';
 import { createHostPacer, isRateBlock } from './lib/host-pacer.mjs';
 import { atomicWriteFileSync } from './lib/atomic-write.mjs';
 import { enforceArgs } from './lib/cli-args.mjs';
+import { isSafeLivenessUrl } from './lib/safe-url.mjs';
 import {
   AGEABLE_STATUSES,
   compactHistory,
@@ -37,6 +38,11 @@ import {
 
 export { AGEABLE_STATUSES };
 const parseYaml = yaml.load;
+
+export function isSafeScanOfferUrl(url) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return false;
+  return isSafeLivenessUrl(url);
+}
 
 /** The scanner reads only locally tracked companies, never externally owned ones. */
 export function scanCompanies(config) {
@@ -170,11 +176,12 @@ function detectApi(company) {
 
   // Workday: detect from myworkdayjobs.com URL
   // Pattern: https://{tenant}.{shard}.myworkdayjobs.com/{site}
-  const wdMatch = url.match(/([^./]+)\.(wd\d+)\.myworkdayjobs\.com\/([^?#/][^?#]*)/);
+  const wdMatch = url.match(/^https?:\/\/([a-z0-9][a-z0-9_-]*)\.(wd\d+)\.myworkdayjobs\.com\/([^?#/][^?#]*)/i);
   if (wdMatch) {
     const [, tenant, shard, site] = wdMatch;
     const sitePath = site.replace(/\/$/, '');
     const baseUrl = `https://${tenant}.${shard}.myworkdayjobs.com`;
+    if (!new URL(baseUrl).hostname.toLowerCase().endsWith('.myworkdayjobs.com')) return null;
     return {
       type: 'workday',
       url: `${baseUrl}/wday/cxs/${tenant}/${sitePath}/jobs`,
@@ -740,6 +747,7 @@ async function main() {
   let totalGeoBlocked = 0;
   let totalStale = 0;
   let totalDupes = 0;
+  let totalUnsafeUrls = 0;
   const newOffers = [];
   const errors = [];
   const rejects = [];            // title/location rejects, logged for false-negative auditing
@@ -767,6 +775,10 @@ async function main() {
       coverageOutcomes.push(success.outcome);
 
       for (const { job, titleMatched } of success.titleResults) {
+        if (!isSafeScanOfferUrl(job.url)) {
+          totalUnsafeUrls++;
+          continue;
+        }
         const nurl = normalizeUrl(job.url);
         if (!titleMatched) {
           totalFiltered++;
@@ -891,6 +903,7 @@ async function main() {
     console.log(`Stale (>${maxAgeDays}d old):     ${totalStale} removed`);
   }
   console.log(`Duplicates:            ${totalDupes} skipped`);
+  console.log(`Unsafe URLs:           ${totalUnsafeUrls} dropped`);
   console.log(`New offers added:      ${newOffers.length}`);
   console.log(`Rejects logged:        ${rejects.length} (skipped_title/skipped_location)`);
 

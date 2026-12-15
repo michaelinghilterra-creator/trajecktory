@@ -15,7 +15,7 @@ function OutreachPills({ c }) {
     <>
       {c.isNew ? (
         <span title="Added by your most recent Reconcile. Clears the next time you reconcile."
-          style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: '#fff', verticalAlign: 'middle' }}>NEW</span>
+          style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--on-accent)', verticalAlign: 'middle' }}>NEW</span>
       ) : null}
       {c.notContacted ? (
         <span title="You haven't reached out to this contact yet."
@@ -749,7 +749,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
             <span className="dim" style={{ fontWeight: 400 }}>· {c.role || 'unknown role'}</span>
             {' '}<BookChip source={c.source} />
             {channels.linkedin && channels.email && c.isHighValue !== false ? <span title="High value: reachable on both email and LinkedIn. Worked on both channels."
-              style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--panel)', verticalAlign: 'middle' }}>HIGH VALUE</span> : null}
+              style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.4px', padding: '2px 6px', borderRadius: 4, background: 'var(--accent)', color: 'var(--on-accent)', verticalAlign: 'middle' }}>HIGH VALUE</span> : null}
             {c.isPrincipal ? <span title="Hiring principal: the decision-maker you would report to."
               style={{ marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: '.3px', padding: '2px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--accent) 18%, transparent)', color: 'var(--accent)', border: '1px solid color-mix(in srgb, var(--accent) 45%, transparent)', verticalAlign: 'middle' }}>PRINCIPAL</span> : null}
             <OutreachPills c={c} />
@@ -792,7 +792,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
             </div>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 8, flexShrink: 1, minWidth: 0, alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {/* This tracks the message the card asks you to send now, not whether this person was ever contacted. Calling it "not sent" caused intact contact history to look lost. */}
           {invitePending ? <span style={{
             fontSize: 10, fontWeight: 700, letterSpacing: '.3px', padding: '2px 7px', borderRadius: 4, verticalAlign: 'middle',
@@ -816,7 +816,7 @@ function FollowupCard({ c, toast, onDone, onChannelDone, onSnooze, onMute, inmai
               ? `You already reached this person today. They come back${c.nextEligible ? ` on ${c.nextEligible}` : ' tomorrow'}.`
               : hasDraft
                 ? 'Your draft stays on screen. You can still send this one today.'
-                : `It comes back on its own${c.nextEligible ? ` on ${c.nextEligible}` : ''}. You can still draft and send it now.`}
+                : c.nextEligible ? `It comes back on its own on ${c.nextEligible}. You can still draft and send it now.` : 'It stays here until that changes. You can still draft and send it now.'}
           </div>
         </div>
       )}
@@ -1218,7 +1218,8 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
   // in a data file, so the restore list has to come from there: keeping it in
   // localStorage meant clearing site data left contacts muted with nothing that
   // knew about them, which is the no-undo trap the control exists to avoid.
-  const [, setMutedContacts] = useStateCq([]);
+  const [mutedContacts, setMutedContacts] = useStateCq([]);
+  const [showMuted, setShowMuted] = useStateCq(false);
   const setRowDraft = (key, has) => setPinned(prev => {
     if (prev.has(key) === !!has) return prev;
     const next = new Set(prev);
@@ -1325,6 +1326,19 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
       if (!r.ok || res.error) throw new Error(res.error || `Snooze failed (${r.status})`);
       toast && toast(`Snoozed 14 days — ${c.name || 'contact'}`, 'success');
       setQueue(q => (q || []).filter(x => !(x.source === c.source && String(x.id) === String(c.id))));
+      load();
+    }).catch(e => toast && toast(e.message, 'error'));
+  };
+
+  const restoreMuted = (m) => {
+    window.tjkMutate('/api/followups/unmute', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: m.source, id: m.id }),
+    }).then(async r => {
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || res.error) throw new Error(res.error || `Restore failed (${r.status})`);
+      toast && toast(`Back in the queue: ${m.name || 'contact'}`, 'success');
+      loadMuted();
       load();
     }).catch(e => toast && toast(e.message, 'error'));
   };
@@ -1439,10 +1453,10 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
           const active = channel === ch.id;
           const n = counts[ch.id];
           return (
-            <span key={ch.id} onClick={() => setChannel(ch.id)} style={{
+            <span key={ch.id} {...window.tjkPressable(() => setChannel(ch.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? 'var(--accent)' : 'var(--panel-2)',
-              color: active ? '#15101f' : 'var(--text-dim)',
+              color: active ? 'var(--on-accent)' : 'var(--text-dim)',
               border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
             }}>{ch.label} <span style={{ opacity: 0.7, marginLeft: 3 }}>{n}</span></span>
           );
@@ -1458,10 +1472,10 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
           // chips agree: click the green one, get the green rows.
           const cvar = bk.id === 'all' ? 'var(--accent)' : (BOOK_META[bk.id] || {}).cvar || 'var(--accent)';
           return (
-            <span key={bk.id} onClick={() => setBook(bk.id)} style={{
+            <span key={bk.id} {...window.tjkPressable(() => setBook(bk.id))} aria-pressed={active} style={{
               cursor: 'pointer', padding: '4px 11px', borderRadius: 5, fontSize: 11.5, fontWeight: 600,
               background: active ? cvar : 'var(--panel-2)',
-              color: active ? '#15101f' : 'var(--text-dim)',
+              color: active ? 'var(--on-accent)' : 'var(--text-dim)',
               border: `1px solid ${active ? cvar : 'var(--border)'}`,
             }}>{bk.label} <span style={{ opacity: 0.7, marginLeft: 3 }}>{n}</span></span>
           );
@@ -1537,6 +1551,20 @@ window.FollowupQueueTab = function FollowupQueueTab({ toast, items, onReload }) 
             </div>,
           ] : []),
           ...(showHeld ? heldRows.map(renderCard) : []),
+          ...(mutedContacts.length > 0 ? [
+            <div key="muted-toggle" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+              <button className="btn ghost sm" aria-expanded={showMuted} onClick={() => setShowMuted(v => !v)}>Done for now ({mutedContacts.length}) {showMuted ? '▾' : '▸'}</button>
+              <span className="dim" style={{ fontSize: 12 }}>People you took off the queue. They stay off until you restore them.</span>
+            </div>,
+          ] : []),
+          ...(showMuted ? mutedContacts.map(m => (
+            <div key={`muted-${m.source}-${m.id}`} className="card" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8, padding: '10px 14px' }}>
+              <b style={{ fontSize: 13 }}>{m.name || '(no name)'}</b>
+              <span className="dim" style={{ fontSize: 12 }}>{m.company || ''}</span>
+              <BookChip source={m.source} />
+              <button className="btn ghost sm" style={{ marginLeft: 'auto' }} title="Put this person back in the follow-up queue" onClick={() => restoreMuted(m)}>Restore</button>
+            </div>
+          )) : []),
         ]}
       </div>
 

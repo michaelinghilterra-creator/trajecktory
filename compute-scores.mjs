@@ -28,6 +28,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { hasV1Frontmatter, parseV1 } from './dashboard-web/server/v1-loader.mjs';
 import { deriveScore, loadScoringWeights, SCORE_DIMENSIONS, applyLevelFloor, leadTitle, DEFAULT_MINIMUM_LEVEL, compCeiling, buildDepthCeiling, locationCeiling, levelCeiling, northStarRating, SCORER_VERSION } from './lib/score.mjs';
+import { CEILING_BASIS_REQUIRED_SINCE } from './verify-ceiling-basis.mjs';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -104,12 +105,26 @@ export function deriveReportScore(md, { weights, redFlagPenalty, minimumLevel, c
   // band against the configured floor, and a 0-5 rating against the configured
   // tiers. The rest are judgment and keep the authored number.
   //
-  // A report with a ceiling but NO ceilingBasis keeps its authored number
-  // untouched. That is deliberate: every historical report predates this field,
-  // and guessing their basis from prose is the very thing being removed.
+  // A current report with a ceiling but no ceilingBasis may be labelled only
+  // when exactly one deterministic rating rule reproduces the authored ceiling.
+  // Historical reports and ambiguous matches remain untouched.
   let ceiling = typeof data.scoreCeiling === 'number' && Number.isFinite(data.scoreCeiling) ? data.scoreCeiling : null;
   let ceilingSource = ceiling === null ? null : 'authored';
-  const basis = typeof data.ceilingBasis === 'string' ? data.ceilingBasis.trim().toLowerCase() : '';
+  let basis = typeof data.ceilingBasis === 'string' ? data.ceilingBasis.trim().toLowerCase() : '';
+  let inferredBasis = null;
+  if (ceiling !== null && !basis && typeof data.date === 'string' && data.date >= CEILING_BASIS_REQUIRED_SINCE) {
+    const bd = gs.find((d) => d && d.key === 'buildDepth');
+    const loc = dimsForScore.find((d) => d && d.key === 'location');
+    const matches = [
+      ['builddepth', buildDepthCeiling(bd && (bd.val ?? bd.score), { ceilings: buildDepthCeilings }).ceiling],
+      ['location', locationCeiling(loc && (loc.val ?? loc.score), { ceilings: locationCeilings }).ceiling],
+      ['level', levelCeiling(detectedLevel, { minimumLevel, nonManagement: nonManagementTitles, ceiling: subManagerCeiling }).ceiling],
+    ].filter(([, candidate]) => candidate === ceiling);
+    if (matches.length === 1) {
+      basis = matches[0][0];
+      inferredBasis = basis === 'builddepth' ? 'buildDepth' : basis;
+    }
+  }
   if (basis === 'comp') {
     // undefined keeps the shipped 2.0 default; null (scoring.comp_floor_ceiling) switches the cap off.
     const cc = compCeiling(data.summary && data.summary.compStated, {
@@ -174,7 +189,11 @@ export function deriveReportScore(md, { weights, redFlagPenalty, minimumLevel, c
   }
   // Preserve key order: keep score in place, append the new keys. The body is
   // re-emitted byte-for-byte; only the frontmatter JSON is rewritten.
-  const newData = withScorerVersion({ ...data, globalScore, score: res.score, scoreSource: 'derived', scoreBasis });
+  const newData = withScorerVersion({
+    ...data,
+    ...(inferredBasis ? { ceilingBasis: inferredBasis, ceilingBasisSource: 'inferred' } : {}),
+    globalScore, score: res.score, scoreSource: 'derived', scoreBasis,
+  });
   const newMd = `---\n${JSON.stringify(newData, null, 2)}\n---\n${body}`;
   return {
     ok: true, reason: 'ok', score: res.score, prevScore: data.score ?? null,

@@ -294,11 +294,11 @@ const LP_KEYS = [
     affectsScore: 'no',
     ifYouSkip: 'You cannot reach those people by email, so follow-ups skip them. The rest still works, and you can still use LinkedIn.' },
   { id: 'buffer',    label: 'Social posting',
-    does: 'Sends your saved posts to LinkedIn and X for you.',
+    does: 'Sends your saved posts to LinkedIn for you.',
     sowhat: 'You draft and line up posts here. Buffer is the tool that sends them out on a set day. So a week of posts can go out on its own, not one at a time by hand.',
     affectsScore: 'no',
     extra: 'trajecktory ships no shared posting link, so nothing ever goes out without your approval.',
-    ifYouSkip: 'You still write and line up posts here. You just paste them into LinkedIn or X on your own.' },
+    ifYouSkip: 'You still write and line up posts here. You just paste them into LinkedIn on your own.' },
 ];
 
 // ── What is actually REQUIRED, versus what merely sharpens results ───────────
@@ -570,7 +570,7 @@ function ModelsCostPanel() {
       {/* Spend cap lives in the user's own Anthropic console, not in the app. */}
       {state.keyPresent && (
         <div style={{ fontSize: 11, marginBottom: 14 }}>
-          <a href="https://console.anthropic.com/settings/limits" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
+          <a href="https://platform.claude.com/settings/limits" target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
             Set your API-key spend limit in the Anthropic console →
           </a>
         </div>
@@ -1398,7 +1398,7 @@ window.LaunchpadTab = function LaunchpadTab({ toast, setTab }) {
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 9l5-5 5 5" /><path d="M12 4v12" />
           </svg>
           <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>
-            Drag a file here, or <span onClick={() => document.getElementById('lp-cv-file').click()} style={{ color: 'var(--accent)', cursor: 'pointer' }}>browse your desktop</span>
+            Drag a file here, or <span {...window.tjkPressable(() => document.getElementById('lp-cv-file').click())} style={{ color: 'var(--accent)', cursor: 'pointer' }}>browse your desktop</span>
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-mute)', marginTop: 4 }}>.docx, .pdf, .md or .txt · a .docx also seeds your resume master</div>
         </div>
@@ -2468,7 +2468,7 @@ window.LaunchpadTab = function LaunchpadTab({ toast, setTab }) {
                       </div>
                       {apiKey.msg && <div style={{ marginTop: 8, fontSize: 12, color: 'var(--text-mute)' }}>{apiKey.msg}</div>}
                       <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-mute)', lineHeight: 1.5 }}>
-                        Get a key at console.anthropic.com → API keys. Stored locally in dashboard-web/.env; only ever sent to Anthropic.
+                        Get a key at platform.claude.com → API keys. Stored locally in dashboard-web/.env; only ever sent to Anthropic.
                       </div>
                     </>
                   ))}
@@ -3038,7 +3038,7 @@ function TwcPanel({ toast }) {
                 <span style={{ fontSize: 12, fontWeight: 600 }}>{event.type}</span>
                 <span className="dim" style={{ fontSize: 11 }}>{event.organizer}{event.contact ? `, ${event.contact}` : ''} · {event.method}</span>
                 {event.notes && <span className="dim" style={{ fontSize: 11 }}>{event.notes}</span>}
-                <button className="btn ghost sm" type="button" onClick={() => removeEvent(event)} style={{ marginLeft: 'auto', color: '#ef4444' }}>Delete</button>
+                <button className="btn ghost sm" type="button" onClick={() => removeEvent(event)} style={{ marginLeft: 'auto', color: window.tjkInk('#ef4444') }}>Delete</button>
               </div>
             ))}
           </div>
@@ -3055,7 +3055,7 @@ function TwcPanel({ toast }) {
           as "nothing happened" when a range had no activity or From was after To. */}
       {data && data.count === 0 && (
         <div className="card padded-lg col" style={{ gap: 6, borderColor: 'rgba(234,179,8,0.5)' }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#eab308' }}>No activities in this range</div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: window.tjkInk('#eab308') }}>No activities in this range</div>
           <div className="dim" style={{ fontSize: 12.5, lineHeight: 1.55 }}>
             {from && to && from > to
               ? <>Your <strong>From</strong> date ({from}) is after your <strong>To</strong> date ({to}). Swap them so the earlier date is on the left, then Generate again.</>

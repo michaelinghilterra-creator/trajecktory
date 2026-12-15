@@ -232,6 +232,7 @@ function App() {
   // A trailing "*" marks a dirty working tree. Shown next to the version so an
   // unreleased/hand-edited checkout is visibly distinct from a shipped release.
   const [sha, setSha] = useState(null);
+  const applicationsEtag = useRef(null);
 
   // Enrich each app with parsed comp: cleaned display string + midpoint $K salary
   // derived from compStated. Existing callers reading `a.salary` get a real number
@@ -251,10 +252,22 @@ function App() {
   // (Evaluate, Merge) can re-sync the applications without a manual browser reload.
   const refreshApps = useCallback(() => {
     return fetch('/api/applications')
-      .then(r => r.json())
-      .then(data => { setApps(enrichApps(data)); setLoading(false); setLastSync(Date.now()); })
+      .then(async r => {
+        const etag = r.headers.get('etag');
+        if (etag && etag === applicationsEtag.current) {
+          setLoading(false);
+          setLastSync(Date.now());
+          return;
+        }
+        const data = await r.json();
+        applicationsEtag.current = etag;
+        setApps(enrichApps(data));
+        setLoading(false);
+        setLastSync(Date.now());
+      })
       .catch(() => {
         // Fallback to mock data if API unreachable
+        applicationsEtag.current = null;
         setApps(enrichApps(window.APPS ? window.APPS.map(a => ({ ...a })) : []));
         setLoading(false);
       });
@@ -408,8 +421,9 @@ function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", tweaks.theme);
-    if (DESIGNER_THEMES.has(tweaks.theme)) {
-      // Designer palette supplies its own accent. Clear any inline override
+    if (DESIGNER_THEMES.has(tweaks.theme) || tweaks.theme === "light") {
+      // Daylight needs its own darker accent: the default violet is made for dark
+      // backgrounds and is hard to read on white. A designer palette also supplies its own. Clear any inline override
       // (left over from a base theme) so the theme's CSS --accent wins.
       root.style.removeProperty("--accent");
       root.style.removeProperty("--accent-bg");
@@ -507,6 +521,8 @@ function App() {
     }
 
     const passedFields = { passedReason: canonicalStatus === "Passed" ? passedReason : null };
+    // The screen now differs from the server, so the next refresh must apply in full (a failed save has to revert).
+    applicationsEtag.current = null;
     setApps(prev => prev.map(a => a.id === app.id ? { ...a, status: canonicalStatus, ...passedFields, ...(nextNotes !== undefined && { notes: nextNotes }) } : a));
     setDrawerApp(d => d && d.id === app.id ? { ...d, status: canonicalStatus, ...passedFields, ...(nextNotes !== undefined && { notes: nextNotes }) } : d);
     // Persist to applications.md

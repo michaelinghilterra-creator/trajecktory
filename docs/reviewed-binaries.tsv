@@ -3,48 +3,50 @@ blob	path	note
 d15208de03cd1ad7c5199f0a0ce915fe841e4722	dashboard-web/src/fonts/inter-latin.woff2	font
 82f96681c0762d98ec703df7836829d0ab44a785	dashboard-web/src/fonts/jetbrains-mono-latin-ext.woff2	font
 4d09cda4a4c3f4c08ae253dd8a9c5133a89b31b7	dashboard-web/src/fonts/jetbrains-mono-latin.woff2	font
-d071f8aba6f382a6b1549f1106fdfaf5fcf60896	dashboard-web/src/guide/coach.png	onboarding guide image, captured with capture-guide.mjs over invented data
+9cf1183d138fa9bb3b1cd1b2d16471ca045f14d9	dashboard-web/src/guide/coach.png	onboarding guide image, captured with capture-guide.mjs over invented data
 9c01a9efbdbe2a99b474e39dc7ca104fe91f2ca5	dashboard-web/src/guide/drawer-footer.png	onboarding guide image, captured with capture-guide.mjs over invented data
-fe81bf8f7db23ca2ca0a48cd0cb4cdecf951f5da	dashboard-web/src/guide/followups.png	onboarding guide image, captured with capture-guide.mjs over invented data
-7d4211bd268e58901d8a8b82e280388c7c622df2	dashboard-web/src/guide/guide-map.png	onboarding guide image, captured with capture-guide.mjs over invented data
-6bc2253aaa18aaf80b3632edc003ecb4b8ab1dc4	dashboard-web/src/guide/insights-review.png	onboarding guide image, captured with capture-guide.mjs over invented data
+cb29b68402692cfaf82203942f211db97ac54543	dashboard-web/src/guide/followups.png	onboarding guide image, captured with capture-guide.mjs over invented data
+043227b0b0f055647dc11caa512e47488d7c256d	dashboard-web/src/guide/guide-map.png	onboarding guide image, captured with capture-guide.mjs over invented data
+ecc11b13154ab24bd7488869dee56c79fea2cfd9	dashboard-web/src/guide/insights-review.png	onboarding guide image, captured with capture-guide.mjs over invented data
 c33f21bab43471870d2b38b60879dbaf23f96b8d	dashboard-web/src/guide/insights.png	onboarding guide image, captured with capture-guide.mjs over invented data
-51045a70ebea79057f434e63f9497211f6242d76	dashboard-web/src/guide/interview-live.png	onboarding guide image, captured with capture-guide.mjs over invented data
-73673b701059e38c15168bf992a82e0c91f6d1f8	dashboard-web/src/guide/interview-prep.png	onboarding guide image, captured with capture-guide.mjs over invented data
-8b92f0a1f01d67b5f2c3ebfca871691a00861791	dashboard-web/src/guide/interview-schedule.png	onboarding guide image, captured with capture-guide.mjs over invented data
-a50c42a0a2911606484902579247c52445c401ae	dashboard-web/src/guide/models-cost.png	onboarding guide image, captured with capture-guide.mjs over invented data
-140881bd13a40271096f5e5a5d4f561304569537	dashboard-web/src/guide/network-decision-makers.png	onboarding guide image, captured with capture-guide.mjs over invented data
+8757b2c720ca10964f29024b330e4592b51c842f	dashboard-web/src/guide/interview-live.png	onboarding guide image, captured with capture-guide.mjs over invented data
+6d3b7da7d29dd7cdcb9d58d1ee844a155fd08f25	dashboard-web/src/guide/interview-prep.png	onboarding guide image, captured with capture-guide.mjs over invented data
+fd2699ed26f02e94da50e0c4858ca67694ebc513	dashboard-web/src/guide/interview-schedule.png	onboarding guide image, captured with capture-guide.mjs over invented data
+06373c15589f7928ede3902ff99714bcb1c2a465	dashboard-web/src/guide/models-cost.png	onboarding guide image, captured with capture-guide.mjs over invented data
+00d4541bc2c281c51814be041aa992182359ea97	dashboard-web/src/guide/network-decision-makers.png	onboarding guide image, captured with capture-guide.mjs over invented data
 772ddc5a7b8cadd555d44944da29df9e1e90be05	dashboard-web/src/guide/network-influencers.png	onboarding guide image, captured with capture-guide.mjs over invented data
 42ac0ae678022e83ade9911f6250d3ecf0813757	dashboard-web/src/guide/network-referrals.png	onboarding guide image, captured with capture-guide.mjs over invented data
 5d0a1d7a7305aff2b6012f5ec976c665b4628911	dashboard-web/src/guide/palette.png	onboarding guide image, captured with capture-guide.mjs over invented data
 be851b5c951a582a0744b5f04820d58900e81322	dashboard-web/src/guide/pipeline-analytics.png	onboarding guide image, captured with capture-guide.mjs over invented data
 3d2ff30eb39396e348f71c5b772e1d3e2f1693b4	dashboard-web/src/guide/pipeline-overview.png	onboarding guide image, captured with capture-guide.mjs over invented data
-90bc54de55e2ea91683c53081af0b101b26f1e3f	dashboard-web/src/guide/pipeline-roles.png	onboarding guide image, captured with capture-guide.mjs over invented data
-d9ebb2bc9aa0733b5f287ef886f3d85d086281c8	dashboard-web/src/guide/posts.png	onboarding guide image, captured with capture-guide.mjs over invented data
-3c682ae2d0a8d1c7944d1d3d9ce9ba35353adcc4	dashboard-web/src/guide/report-drawer.png	onboarding guide image, captured with capture-guide.mjs over invented data
+806499beda458de71a461ffb9010f85a995b3e3e	dashboard-web/src/guide/pipeline-roles.png	onboarding guide image, captured with capture-guide.mjs over invented data
+01538770bfcf2f9f3f623551f4d0b9d3bd09e530	dashboard-web/src/guide/posts.png	onboarding guide image, captured with capture-guide.mjs over invented data
+36294d9e6280c3993a9b04007eb7b5ba14572fe3	dashboard-web/src/guide/report-drawer.png	onboarding guide image, captured with capture-guide.mjs over invented data
 afab833af50110edd153675263d01ad5075079f6	dashboard-web/src/guide/score-explainer.png	onboarding guide image, captured with capture-guide.mjs over invented data
-b16c6561b13f174077c9a19752d892b5d0f5869d	dashboard-web/src/guide/setup-launchpad.png	onboarding guide image, captured with capture-guide.mjs over invented data
-9199366ab2a65eb5a16f1fb6e8d52ab4c41b52d9	dashboard-web/src/guide/social-content.png	onboarding guide image, captured with capture-guide.mjs over invented data
+1f090ee1946d0c219ceea68f342a9185fe316ddc	dashboard-web/src/guide/setup-launchpad.png	onboarding guide image, captured with capture-guide.mjs over invented data
+e32266f8549cb6ad3f9f62d35d5ba59f2023d67a	dashboard-web/src/guide/social-content.png	onboarding guide image, captured with capture-guide.mjs over invented data
 3a62bdd62592286db587f4696bf56e5e0ab22632	dashboard-web/src/guide/stage-track.png	onboarding guide image, captured with capture-guide.mjs over invented data
-3ac86b07b34adcc8d0aadec99597521ff377b002	dashboard-web/src/guide/today.png	onboarding guide image, captured with capture-guide.mjs over invented data
-2859528a233bc52806c521d8fbb643980acc20a9	dashboard-web/src/guide/workflow.png	onboarding guide image, captured with capture-guide.mjs over invented data
+cd4dbffd89c099401a26c7148323936a2d8dc2cd	dashboard-web/src/guide/today.png	onboarding guide image, captured with capture-guide.mjs over invented data
+4eee0e9469c18ad05fa80eddbfe40befef95d31f	dashboard-web/src/guide/workflow.png	onboarding guide image, captured with capture-guide.mjs over invented data
 d886fdec9ddbef98cff608fcb5d1c2fc4ef7fc14	docs/demo.gif	README demo GIF, built from the invented-data gallery screenshots
 39c288bdb75cb718391776aabe523254ae814857	docs/og-image.png	social preview image
-6b151acf3edabd4f23087b2efe725a984a013f96	docs/screenshots/01-pipeline-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-61e864e91927d10032d078a3892fd80bbab8deea	docs/screenshots/02-pipeline-active.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-d60aac99c6e2d87e24469a84a1089ccde1db4192	docs/screenshots/04-pipeline-analytics.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-07c9be81c4409b1c77404a03734c086aa3606132	docs/screenshots/05-followups.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-81778672c18a1055f5790aceb190615ff5b45005	docs/screenshots/09-insights.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-3c682ae2d0a8d1c7944d1d3d9ce9ba35353adcc4	docs/screenshots/11-drawer-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-b96d89f0b31dd6ffd20feac696d8c791f664845c	docs/screenshots/12-drawer-cvmatch.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-b591e5c2600be44ab5e13c7042252025251755c9	docs/screenshots/13-drawer-comp.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-58cd13fb599da6076ab473f948fab1dc8b9a8e35	docs/screenshots/14-drawer-interview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-884a52b18da8ec48ee5e0562eea2a1605c39b75f	docs/screenshots/21-outreach-composer.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-98e42e6204fbd17b2788e5a59cca65ac902c0de6	docs/screenshots/24-gmail-capture.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-d3728daa08330a69cadf99414a73985de940b1e6	docs/screenshots/25-crm-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
-3eff16a95ff4d695704af7a9dfb0237fea253cad	docs/screenshots/27-today-tab.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+e18c741f60dc7ddf33f11d2ae775c51248bf22d0	docs/screenshots/01-pipeline-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+260239efc5983a87f21e50514d1fc7c8f624093d	docs/screenshots/02-pipeline-active.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+5e4b643acdd775a0d020598f0f335ad3b8c9fc2d	docs/screenshots/04-pipeline-analytics.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+b4165eb0161da43437ed70022dbd2c1311cd3cf0	docs/screenshots/05-followups.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+2bb628841205a13fe58a2754d58526f469129a0d	docs/screenshots/09-insights.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+36294d9e6280c3993a9b04007eb7b5ba14572fe3	docs/screenshots/11-drawer-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+ce64684f41ad52e0acc9aaf1f06c4267b91beea4	docs/screenshots/12-drawer-cvmatch.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+8c3a123eda80c8c2dba2607b5237d22fe98ba6df	docs/screenshots/13-drawer-comp.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+50f076880d4bba224ebd961932515d45984fe3a2	docs/screenshots/14-drawer-interview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+e2146033fba2b1ffaddc3fee6ddd66bebc00c3e3	docs/screenshots/21-outreach-composer.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+98369db28db312dc33c0dfa4c0d5b55215060000	docs/screenshots/24-gmail-capture.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+007bd79f3b6242447b270f4876fde520d4dde4a4	docs/screenshots/25-crm-overview.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
+747f96b58b627541bfdeb836fd1678ffa9b6ea6f	docs/screenshots/27-today-tab.png	README gallery image, captured with capture-readme-gallery.mjs over invented data
 9443ff9f45d3844e82c20f630bc5a0266bb7402e	fonts/dm-sans-latin-ext.woff2	font
 9313206b1ff91d44a7f48bd0e631aacb563a84ca	fonts/dm-sans-latin.woff2	font
 e3aa61ccdd2ae7bd4b119f4f73285b44fff5c768	fonts/space-grotesk-latin-ext.woff2	font
 7b0e76a5c9bdfdb5ccc8c9ab44780b5ff788c6db	fonts/space-grotesk-latin.woff2	font
 1dbca06b92d3d07ba240e7330967802f2a7b8da8	installer/assets/trajecktory.ico	installer icon
+0eb72d70306dad84e0c1dc658bdce5a5c92890ea	dashboard-web/src/guide/followups-held.png	onboarding guide image, captured with capture-guide.mjs over invented data
+e75d5afbe954089c6a220763300d148b76f2b36c	dashboard-web/src/guide/pipeline-board-health.png	onboarding guide image, captured with capture-guide.mjs over invented data

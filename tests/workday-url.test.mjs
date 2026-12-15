@@ -33,6 +33,8 @@ console.log('\n2. detectApi carries the site through');
   const d = detectApi({ careers_url: `${BASE}/ZorblaxCareers` });
   check(d && d.type === 'workday' && d.meta.site === 'ZorblaxCareers' && d.meta.baseUrl === BASE, 'workday detection returns baseUrl and site');
   check(d && d.url === `${BASE}/wday/cxs/zorblax/ZorblaxCareers/jobs`, 'the API url is unchanged');
+  check(detectApi({ careers_url: 'https://localhost\\.wd5.myworkdayjobs.com/x' }) === null, 'a crafted localhost tenant is not detected as Workday');
+  check(detectApi({ careers_url: 'prefix-https://zorblax.wd1.myworkdayjobs.com/ZorblaxCareers' }) === null, 'Workday detection is anchored at the URL start');
 }
 
 console.log('\n3. canonicalUrl: one posting, however the link is spelled');
@@ -53,6 +55,7 @@ console.log('\n4. different postings stay different');
   const b = canonicalUrl(`${BASE}/ZorblaxCareers/job/Example-City/Widget-Operations-Manager_JR900002-1`);
   const c = canonicalUrl(`https://quennox.wd1.myworkdayjobs.com/ZorblaxCareers${PATH}`);
   check(a !== b, 'a different requisition is a different posting');
+  check(canonicalUrl('https://localhost\\.wd5.myworkdayjobs.com/x/job/y') === 'https://localhost\\.wd5.myworkdayjobs.com/x/job/y', 'crafted Workday hosts are not assigned a Workday identity');
   check(a !== c, 'the same path at another tenant is a different posting');
 }
 

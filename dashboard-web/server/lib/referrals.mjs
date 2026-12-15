@@ -6,7 +6,7 @@ import { REFERRAL_STATUS_LABELS } from './statuses.mjs';
 import { parseVerifyTag, setVerifyTag } from '../../../lib/email-verify.mjs';
 import { parseCorrespondence, formatCorrespondence } from './correspondence-format.mjs';
 import { linkedinKey } from './contact-identity.mjs';
-import { appendEventsWithEffects, findTableRowsByKey, renderLegacyFile, tableRows } from '../../../lib/legacy-files.mjs';
+import { appendEventsWithEffects, findTableRowsByKey, renderLegacyFile, scopedValue, tableRows } from '../../../lib/legacy-files.mjs';
 import { localToday, logWritesEnabled, withLogRead, withLogWrite } from '../../../lib/log-writes.mjs';
 
 // ── Referral tracker ──────────────────────────────────────────────────────────
@@ -69,9 +69,25 @@ export function parseReferralsText(text) {
   return rows;
 }
 
-function parseReferralsMd() {
+function readReferralRows() {
   if (!fs.existsSync(REFERRALS_MD)) return [];
   return parseReferralsText(fs.readFileSync(REFERRALS_MD, 'utf8'));
+}
+
+function cloneReferralRows(rows) {
+  return rows.map(row => ({
+    ...row,
+    verified: row.verified ? { ...row.verified } : row.verified,
+  }));
+}
+
+function parseReferralsMd() {
+  if (logWritesEnabled(DATA_DIR)) {
+    return withLogRead(DATA_DIR, store => cloneReferralRows(
+      scopedValue(store, 'parsed:referrals.md', readReferralRows),
+    ));
+  }
+  return cloneReferralRows(readReferralRows());
 }
 
 // Referral imports keep the contact's current job title as the first Notes
@@ -245,13 +261,17 @@ function updateReferralRaw(line, updates) {
 function readReferralCorrespondence(id) {
   if (logWritesEnabled(DATA_DIR)) {
     return withLogRead(DATA_DIR, store => {
-      const text = renderLegacyFile(store, `referral-correspondence/${id}.md`);
-      return text === null ? [] : parseCorrespondence(text);
+      const file = `referral-correspondence/${id}.md`;
+      const messages = scopedValue(store, `parsed:${file}`, () => {
+        const text = renderLegacyFile(store, file);
+        return text === null ? [] : parseCorrespondence(text);
+      });
+      return messages.map(message => ({ ...message }));
     });
   }
   const f = path.join(REFERRAL_CORR_DIR, `${id}.md`);
   if (!fs.existsSync(f)) return [];
-  return parseCorrespondence(fs.readFileSync(f, 'utf8'));
+  return parseCorrespondence(fs.readFileSync(f, 'utf8')).map(message => ({ ...message }));
 }
 
 function writeReferralCorrespondence(id, messages) {

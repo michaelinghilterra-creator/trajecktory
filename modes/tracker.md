@@ -7,13 +7,13 @@ Read and display `data/applications.md`.
 | # | Date | Company | Role | Score | Status | PDF | Report |
 ```
 
-Possible statuses: `Evaluated` → `Applied` → `Responded` → `Contact` → `Interview` → `Offer` / `Rejected` / `Passed`
+Statuses (`templates/states.yml` is the source of truth): `Evaluated` → `Applied` → `Phone Screen` → `1st Interview` → `2nd Interview` → `3rd Interview` → `Offer`, or a close: `Rejected`, `No Response`, `Passed`
 
 - `Applied` = the candidate sent their application
-- `Responded` = A recruiter/company reached out and the candidate replied (inbound)
-- `Contact` = The candidate proactively reached out to someone at the company (outbound, e.g., LinkedIn power move)
+- A reply from the company with nothing booked is not a status: the role stays `Applied` and the message is logged on the person
+- `Passed` = the candidate is out, with the reason in the notes tag (`[passed: skip]`, `not_a_fit`, `posting_closed` and so on)
 
-If the user asks to update a status, edit the corresponding row.
+If the user asks to update a status, run `node agent-edit.mjs application`. Never edit the row by hand.
 
 Also display statistics:
 - Total applications

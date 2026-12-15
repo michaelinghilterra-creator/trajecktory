@@ -17,6 +17,8 @@ import { buildHintIndex, parsePendingRow, repointPipeline, computeGating, saveSn
 import { readFileSync, rmSync } from 'fs';
 import { join } from 'path';
 import { makeSandbox } from './helpers/sandbox.mjs';
+import { MAX_JOB_HTML_CHARS, stripHtmlTags } from '../lib/html-strip.mjs';
+import { readLimitedJson } from '../lib/limited-json.mjs';
 
 let passed = 0, failed = 0;
 function check(cond, msg) {
@@ -253,5 +255,37 @@ check(classifyFetchFailure(new Error('HTTP 429 from example.test')).kind === 'tr
 }
 
 // ── done ─────────────────────────────────────────────────────────────────────
+for (const bad of [
+  'https://jobs.ashbyhq.com/%2e%2e/0d86cc2f-1111-2222-3333-444455556666',
+  'https://jobs.lever.co/../2b4c1d1e-1111-2222-3333-444455556666',
+  'https://apply.workable.com/zorblax%2fadmin/j/WIDGET-1',
+  'https://apply.workable.com/zorblax%5cadmin/j/WIDGET-1',
+]) check(parsePostingUrl(bad) === null, `unsafe ATS path segment is refused: ${bad}`);
+check(parsePostingUrl('https://jobs.ashbyhq.com/Zorblax%20Widgetry/0d86cc2f-1111-2222-3333-444455556666')?.slug === 'Zorblax%20Widgetry',
+  'a board name with an encoded space still works');
+check(parsePostingUrl('https://zorblax.wd5.myworkdayjobs.com/en-US/Careers/job/Remote/Director%2C-Widgets_R-900001')?.ats === 'workday',
+  'a Workday title with an encoded comma still works');
+for (const slow of ['<li'.repeat(100000), `<${' '.repeat(290000)}`, '<'.repeat(300000)]) {
+  const started = performance.now();
+  htmlToText(slow);
+  check(performance.now() - started < 1500, `crafted job text is flattened quickly (${slow.slice(0, 4).trim()})`);
+}
+
+check(stripHtmlTags('<scr<script>ipt>Zorblax</scr</script>ipt>') === 'ipt>Zorblaxipt>',
+  'the shared linear stripper preserves the established nested-tag output');
+check(stripHtmlTags('<'.repeat(MAX_JOB_HTML_CHARS + 500)).length === MAX_JOB_HTML_CHARS,
+  'the shared stripper caps adversarial HTML input');
+
+{
+  const encoder = new TextEncoder();
+  const chunks = [encoder.encode('{"widget":"'), encoder.encode('ratchet"}')];
+  const response = { headers: new Headers(), body: new ReadableStream({
+    pull(controller) { chunks.length ? controller.enqueue(chunks.shift()) : controller.close(); },
+  }) };
+  let limited = false;
+  try { await readLimitedJson(response, 8); } catch (error) { limited = /exceeds 8 bytes/.test(error.message); }
+  check(limited, 'JSON body limit is enforced while streamed chunks are read');
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

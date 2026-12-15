@@ -6,7 +6,7 @@ import path from 'path';
 import '../config.mjs';
 import { getIdentity } from './profile.mjs';
 import { runClaudePrompt } from './claude-cli.mjs';
-import { resolveModelId, currentModel, currentBilling } from './pricing.mjs';
+import { resolveModelId, currentModel, currentBilling, thinksByDefault } from './pricing.mjs';
 import { _replaceEmDashes } from './text-hygiene.mjs';
 
 // The SDK captures the key at CONSTRUCTION, so a client built when this module
@@ -53,7 +53,7 @@ export function gradeModel() {
 export function hasAnthropicKey() {
   return !!(process.env.ANTHROPIC_API_KEY || '').trim();
 }
-export const NO_KEY_ERROR = 'AI drafts need either an Anthropic API key (ANTHROPIC_API_KEY in dashboard-web/.env, the faster path) or a signed-in Claude (run `claude login`, the same login used by Scan and Evaluate).';
+export const NO_KEY_ERROR = 'AI drafts need either an Anthropic API key (ANTHROPIC_API_KEY in dashboard-web/.env, the faster path) or a signed-in Claude (click Sign in to Claude in the Workflow panel, or run `claude auth login`; it is the same sign-in Scan and Evaluate use).';
 
 // Billing mode gate: 'plan' forces everything onto the flat Claude subscription
 // even when a key is saved (the Models & Cost billing toggle), so the user can
@@ -71,7 +71,7 @@ export function apiKeyActive() { return hasAnthropicKey() && !planForced(); }
 // message that names the fix, rather than quietly re-running on the plan. This is
 // the exact failure that shipped as a raw 400 ("You have reached your specified
 // API usage limits") and killed draft generation with no explanation.
-export const CONSOLE_LIMITS_URL = 'https://console.anthropic.com/settings/limits';
+export const CONSOLE_LIMITS_URL = 'https://platform.claude.com/settings/limits';
 export function apiKeyErrorMessage(err) {
   const status = err?.status ?? err?.statusCode;
   const raw = (err?.message || String(err || '')).trim();
@@ -142,12 +142,16 @@ export async function generateText(prompt, opts = {}) {
       // choose). Surface a clear, actionable message and let the user decide —
       // raise the console cap, or switch Setup -> Models & cost billing to the plan.
       let msg;
+      // Callers may pass a bare alias (haiku/sonnet/opus) or a full id; the SDK
+      // needs a full id, so resolve. Falls back to Haiku when unset.
+      const modelId = resolveModelId(model) || 'claude-haiku-4-5';
+      const thinks = thinksByDefault(modelId);
       try {
         msg = await anthropicClient().messages.create({
-          // Callers may pass a bare alias (haiku/sonnet/opus) or a full id; the SDK
-          // needs a full id, so resolve. Falls back to Haiku when unset.
-          model: resolveModelId(model) || 'claude-haiku-4-5',
-          max_tokens: maxTokens,
+          model: modelId,
+          // Room for the thinking on top of the caller's limit, and little of it: these are short drafts.
+          max_tokens: thinks ? maxTokens + 4000 : maxTokens,
+          ...(thinks ? { output_config: { effort: 'low' } } : {}),
           ...(system ? { system } : {}),
           ...(tools ? { tools } : {}),
           ...rest, // e.g. thinking / output_config for insights

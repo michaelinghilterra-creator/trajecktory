@@ -49,8 +49,7 @@ trajecktory"), do NOT open a browser tab yourself. Start it like this:
   `powershell -ExecutionPolicy Bypass -File ..\launch-trajecktory.ps1`. It uses the bundled
   Node, builds the UI, starts the server on a free port, and opens the dashboard in your
   default browser.
-- **Dev checkout** (no bundled launcher present): run `npm start` from `dashboard-web` for
-  live data (use `npm run dev:demo` only when the user explicitly asks for demo data).
+- **Dev checkout** (no bundled launcher present): run `npm start` from `dashboard-web`.
 
 ## What is trajecktory
 
@@ -526,7 +525,7 @@ Default modes are in `modes/` (English). Additional language-specific modes are 
 
 ## CI/CD and Quality
 
-- **GitHub Actions** run on every PR: `test-all.mjs` (97 checks), CodeQL, dependency review,
+- **GitHub Actions** run on every PR: `test-all.mjs`, CodeQL, dependency review,
   auto-labeler (risk-based: 🔴 core-architecture, ⚠️ agent-behavior, 📄 docs), welcome bot for
   first-time contributors
 - **`main` is protected** by the `main-guard` ruleset, which enforces four rules:
@@ -637,7 +636,7 @@ message: a bad one silently bumps nothing and leaves the changelog empty, with a
 ## Community and Governance
 
 - **Code of Conduct**: Contributor Covenant 2.1 with enforcement actions (see `CODE_OF_CONDUCT.md`)
-- **Security**: private vulnerability reporting via email (see `SECURITY.md`)
+- **Security**: GitHub private vulnerability reporting (see `SECURITY.md`)
 - **Support**: help questions go to GitHub Discussions, not issues (see `SUPPORT.md`)
 
 ## Headless / Batch Mode
@@ -676,9 +675,11 @@ node health-check.mjs
 node verify-pipeline.mjs
 ```
 
-The runner sandbox uses the dashboard evaluation policy because web-sourced JDs
-are untrusted input. It permits report edits and the score command while denying
-sensitive reads and system-file writes.
+The runner uses the dashboard evaluation sandbox by default because web-sourced
+JDs are untrusted input. `--sandbox` is accepted as a compatibility no-op. Only
+`--unsafe` opts out, prints a warning, and enables skipped permissions.
+`TJK_BATCH_SANDBOX=0` cannot disable the sandbox. The drain wrapper passes runner
+flags through unchanged.
 
 For unattended execution, use:
 
@@ -686,6 +687,9 @@ For unattended execution, use:
 node batch/obsidian-nightly.mjs --source <dir> --triaged <dir> --dupes <dir> \
   [--max 50] [--summary <file>] [--dry-run] [--no-sandbox] [--repo <dir>]
 ```
+
+The nightly command maps `--no-sandbox` to the batch runner's explicit
+`--unsafe` flag.
 
 Path and limit fallbacks are `TJK_OBSIDIAN_SOURCE`, `TJK_OBSIDIAN_TRIAGED`,
 `TJK_OBSIDIAN_DUPES`, and `TJK_OBSIDIAN_MAX`. The summary defaults to

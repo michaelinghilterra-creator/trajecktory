@@ -116,7 +116,7 @@ export function classifyLiveness({ status = 0, finalUrl = '', bodyText = '', app
 // URLs we check liveness there instead of via a page load, and only fall back to
 // Playwright when the API can't give a definitive answer.
 
-const WORKDAY_HOST_RX = /^https?:\/\/([^./]+)\.(wd\d+)\.myworkdayjobs\.com(\/[^?#]*)?/i;
+const WORKDAY_HOST_RX = /^https?:\/\/([a-z0-9][a-z0-9_-]*)\.(wd\d+)\.myworkdayjobs\.com(\/[^?#]*)?/i;
 const LOCALE_SEG_RX = /^[a-z]{2}-[A-Za-z]{2}$/;   // en-US, fr-FR, en-GB, …
 
 // The trailing "_RNNNNN" (or "_JR-900002-1", "_2025-02593") of the last path
@@ -205,6 +205,7 @@ export async function checkWorkdayLiveness(url, opts = {}) {
 
   const { tenant, shard, siteFromUrl, externalPath, reqId } = parsed;
   const base = `https://${tenant}.${shard}.myworkdayjobs.com`;
+  if (!new URL(base).hostname.toLowerCase().endsWith('.myworkdayjobs.com')) return null;
 
   // Try the site embedded in the URL first, then any caller hints (portals.yml),
   // then the tenant itself (site === tenant works on many Workday instances).

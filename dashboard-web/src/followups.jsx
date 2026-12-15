@@ -22,22 +22,22 @@ const FOLLOWUP_TIER_LABELS = Object.freeze({
 const FU_CHANNELS = ['Email', 'LinkedIn', 'Phone', 'Form', 'Other'];
 
 const COACH_COLOR = {
-  'give-up':  { bg: 'rgba(239,68,68,0.16)',   color: '#ef4444', label: 'GIVE UP' },
-  'overdue':  { bg: 'rgba(245,158,11,0.16)',  color: '#f59e0b', label: 'OVERDUE' },
+  'give-up':  { bg: 'rgba(239,68,68,0.16)',   color: window.tjkInk('#ef4444'), label: 'GIVE UP' },
+  'overdue':  { bg: 'rgba(245,158,11,0.16)',  color: window.tjkInk('#f59e0b'), label: 'OVERDUE' },
 };
 
 const STATUS_COLOR = {
   // Application statuses
-  Applied:   { bg: 'rgba(96,165,250,0.16)', color: '#60a5fa' },
+  Applied:   { bg: 'rgba(96,165,250,0.16)', color: window.tjkInk('#60a5fa') },
   // Interview ladder (amber -> deep-orange ramp)
-  'Phone Screen':  { bg: 'rgba(252,211,77,0.16)', color: '#fcd34d' },
-  '1st Interview': { bg: 'rgba(251,191,36,0.16)', color: '#fbbf24' },
-  '2nd Interview': { bg: 'rgba(245,158,11,0.16)', color: '#f59e0b' },
-  '3rd Interview': { bg: 'rgba(249,115,22,0.16)', color: '#f97316' },
+  'Phone Screen':  { bg: 'rgba(252,211,77,0.16)', color: window.tjkInk('#fcd34d') },
+  '1st Interview': { bg: 'rgba(251,191,36,0.16)', color: window.tjkInk('#fbbf24') },
+  '2nd Interview': { bg: 'rgba(245,158,11,0.16)', color: window.tjkInk('#f59e0b') },
+  '3rd Interview': { bg: 'rgba(249,115,22,0.16)', color: window.tjkInk('#f97316') },
   // Target-talent statuses (shared color tokens — different meaning but same palette)
-  Sent:                { bg: 'rgba(96,165,250,0.16)', color: '#60a5fa' },
-  Replied:             { bg: 'rgba(34,211,238,0.16)', color: '#22d3ee' },
-  'Meeting Scheduled': { bg: 'rgba(245,158,11,0.16)', color: '#f59e0b' },
+  Sent:                { bg: 'rgba(96,165,250,0.16)', color: window.tjkInk('#60a5fa') },
+  Replied:             { bg: 'rgba(34,211,238,0.16)', color: window.tjkInk('#22d3ee') },
+  'Meeting Scheduled': { bg: 'rgba(245,158,11,0.16)', color: window.tjkInk('#f59e0b') },
 };
 
 function CoachPill({ level }) {
@@ -52,7 +52,7 @@ function CoachPill({ level }) {
 }
 
 function FUStatusPill({ status }) {
-  const s = STATUS_COLOR[status] || { bg: 'rgba(113,113,122,0.14)', color: '#a1a1aa' };
+  const s = STATUS_COLOR[status] || { bg: 'rgba(113,113,122,0.14)', color: window.tjkInk('#a1a1aa') };
   return (
     <span className="mono" style={{
       background: s.bg, color: s.color,
@@ -67,9 +67,9 @@ function FUStatusPill({ status }) {
 // all. Drives the warm/cold split server-side; shown here so the user knows why
 // something is or isn't in the urgent queue.
 const CHANNEL_META = {
-  email:    { label: '✓ email',      bg: 'rgba(34,197,94,0.14)',   color: '#22c55e' },
-  linkedin: { label: 'LinkedIn only', bg: 'rgba(245,158,11,0.14)',  color: '#f59e0b' },
-  none:     { label: 'no contact',    bg: 'rgba(113,113,122,0.14)', color: '#a1a1aa' },
+  email:    { label: '✓ email',      bg: 'rgba(34,197,94,0.14)',   color: window.tjkInk('#22c55e') },
+  linkedin: { label: 'LinkedIn only', bg: 'rgba(245,158,11,0.14)',  color: window.tjkInk('#f59e0b') },
+  none:     { label: 'no contact',    bg: 'rgba(113,113,122,0.14)', color: window.tjkInk('#a1a1aa') },
 };
 function ChannelBadge({ channel }) {
   const m = CHANNEL_META[channel] || CHANNEL_META.none;
@@ -85,10 +85,10 @@ function ChannelBadge({ channel }) {
 // Bucket by calendar days since last touch. Interview stages go stale after 3d,
 // so items can arrive on this list well under 14d and the buckets start at 0d.
 function ageBucket(days) {
-  if (days >= 45) return { key: '45d+',  label: '45+ days: going cold',    color: '#ef4444' };
-  if (days >= 21) return { key: '21-45d', label: '21-45 days: write-off',       color: '#f59e0b' };
-  if (days >= 10) return { key: '10-21d', label: '10-21 days: aging, push hard', color: '#a78bfa' };
-  return                  { key: '0-10d', label: '0-10 days: fresh stale',        color: '#60a5fa' };
+  if (days >= 45) return { key: '45d+',  label: '45+ days: going cold',    color: window.tjkInk('#ef4444') };
+  if (days >= 21) return { key: '21-45d', label: '21-45 days: write-off',       color: window.tjkInk('#f59e0b') };
+  if (days >= 10) return { key: '10-21d', label: '10-21 days: aging, push hard', color: window.tjkInk('#a78bfa') };
+  return                  { key: '0-10d', label: '0-10 days: fresh stale',        color: window.tjkInk('#60a5fa') };
 }
 
 // ─── Follow-Ups Overview ─────────────────────────────────────────────────
@@ -129,7 +129,7 @@ function FUBarRow({ label, n, total, color, tip }) {
 }
 
 function FUOverview({ items, thresholds, taThreshold, onOpen, compact }) {
-  // Contact-scoped: applications now live in Pipeline → Awaiting response, so this
+  // Contact-scoped: applications live in Pipeline → Roles, so this
   // overview describes only the people (TA contacts) going quiet.
   const parseScore = (s) => {
     if (typeof s === 'number') return s;
@@ -171,7 +171,7 @@ function FUOverview({ items, thresholds, taThreshold, onOpen, compact }) {
         <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>No contacts going quiet.</div>
         <div className="dim" style={{ fontSize: 12 }}>
           People you've already reached surface here once they cross {taThreshold || 14} days with no reply.
-          Applications awaiting a response live in <b>Pipeline → Awaiting response</b>.
+          Applications awaiting a response live in <b>Pipeline → Roles</b>, marked stale once they go quiet.
         </div>
       </div>
     );
@@ -187,7 +187,7 @@ function FUOverview({ items, thresholds, taThreshold, onOpen, compact }) {
   // The 4 KPI tiles, reused by the compact strip (the merged Follow-ups lens under
   // Contacts) and the full overview below.
   const kpiRow = (
-    <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+    <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'stretch' }}>
       <FUKpi label="Contacts going quiet" value={total} sub="Work the list, oldest first" tone={staleTone} />
       <FUKpi label="In conversation" value={inConversation} sub={inConversation > 0
         ? 'Replied or meeting booked. Keep the momentum'
@@ -308,6 +308,17 @@ window.FollowupsTab = function FollowupsTab({ onAction, openTaContact, search, a
   const [coldFilter, setColdFilter] = useStateF('all');  // 'all' | 'none' | 'awaiting'
   const [findFor, setFindFor] = useStateF(null);         // { company, role } for the Find-contacts modal
   const [decisionMakerFor, setDecisionMakerFor] = useStateF(null);
+  useEffectF(() => {
+    if (!findFor && !decisionMakerFor) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setFindFor(null);
+        setDecisionMakerFor(null);
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [findFor, decisionMakerFor]);
   // Subview: 'overview' (KPIs), 'warm' (the urgent queue + nav badge), 'cold'
   // ("Applications out": cold portal apps that should not nag daily).
   const [subView, setSubView] = useStateF('overview');
@@ -841,7 +852,7 @@ window.FollowupsTab = function FollowupsTab({ onAction, openTaContact, search, a
 function SourcePill({ source }) {
   const isTA = source === 'ta';
   const bg = isTA ? 'rgba(34,211,238,0.16)' : 'rgba(167,139,250,0.16)';
-  const fg = isTA ? '#22d3ee' : '#a78bfa';
+  const fg = window.tjkInk(isTA ? '#22d3ee' : '#a78bfa');
   const label = isTA ? 'TA' : 'App';
   return (
     <span className="mono" style={{
@@ -863,7 +874,7 @@ function FollowupRow({ item, onOpen, onSnooze, onMute, onUnmute, onFind }) {
     ? `${item.taFirst || ''} ${item.taLast || ''}${item.role ? ` · ${item.role}` : ''}`.trim()
     : item.role;
   return (
-    <div className="action-card" onClick={onOpen} style={{ borderColor: item.coachLevel === 'give-up' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.25)', cursor: 'pointer' }}>
+    <div className="action-card" {...window.tjkPressable(onOpen)} style={{ borderColor: item.coachLevel === 'give-up' ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.25)', cursor: 'pointer' }}>
       <div className="action-card-row">
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -872,7 +883,7 @@ function FollowupRow({ item, onOpen, onSnooze, onMute, onUnmute, onFind }) {
             <span className="action-card-co">{item.company}</span>
             <FUStatusPill status={item.status} />
             {!isTA && item.channel && <ChannelBadge channel={item.channel} />}
-            {item.muted && <span className="mono" style={{ background: 'rgba(113,113,122,0.18)', color: '#a1a1aa', padding: '2px 6px', borderRadius: 4, fontSize: 10.5, fontWeight: 700 }}>AWAITING</span>}
+            {item.muted && <span className="mono" style={{ background: 'rgba(113,113,122,0.18)', color: window.tjkInk('#a1a1aa'), padding: '2px 6px', borderRadius: 4, fontSize: 10.5, fontWeight: 700 }}>AWAITING</span>}
             <CoachPill level={item.coachLevel} />
             {item.fuCount > 0 && (
               <span className="mono dim" style={{ fontSize: 10.5 }}>· {item.fuCount} prior touch{item.fuCount === 1 ? '' : 'es'}</span>
@@ -885,7 +896,7 @@ function FollowupRow({ item, onOpen, onSnooze, onMute, onUnmute, onFind }) {
         </div>
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
           {!isTA && <window.ScoreChip score={item.score} />}
-          <span className="sit-badge" style={{ background: 'rgba(245,158,11,0.15)', color: '#f59e0b', minWidth: 42, textAlign: 'center' }}>{item.daysSinceLastTouch}d</span>
+          <span className="sit-badge" style={{ background: 'rgba(245,158,11,0.15)', color: window.tjkInk('#f59e0b'), minWidth: 42, textAlign: 'center' }}>{item.daysSinceLastTouch}d</span>
           {onFind && (
             <button className="btn ghost sm" title="Find a TA contact at this company (one lookup, low usage)"
               onClick={(e) => { e.stopPropagation(); onFind(); }}>Find contacts</button>
@@ -1425,7 +1436,7 @@ window.FollowupPanel = function FollowupPanel({ app, onUpdate }) {
             touches.map((f, i) => (
               <div key={i} style={{ padding: 10, background: 'var(--panel)', borderRadius: 4, borderLeft: '3px solid #22d3ee' }}>
                 <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span className="mono" style={{ fontSize: 11, color: '#22d3ee', fontWeight: 700 }}>{(f.channel || 'TOUCH').toUpperCase()}</span>
+                  <span className="mono" style={{ fontSize: 11, color: window.tjkInk('#22d3ee'), fontWeight: 700 }}>{(f.channel || 'TOUCH').toUpperCase()}</span>
                   <span className="mono dim" style={{ fontSize: 10.5 }}>{f.date}</span>
                 </div>
                 <div style={{ fontSize: 11 }}>{f.notes || <span className="dim">(no notes)</span>}</div>

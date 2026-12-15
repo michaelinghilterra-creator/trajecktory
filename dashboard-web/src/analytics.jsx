@@ -265,7 +265,7 @@ function JumpTo({ insights, setView }) {
       <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 10 }}>JUMP TO</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
         {cards.map(c => (
-          <div key={c.go} className="ins-teaser" onClick={() => setView(c.go)}>
+          <div key={c.go} className="ins-teaser" {...window.tjkPressable(() => setView(c.go))}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span className="row" style={{ gap: 8, fontSize: 13 }}><span className="dot" style={{ background: c.color }} />{c.label}</span>
               <span className="mono dim" style={{ fontSize: 12 }}>{c.n}</span>

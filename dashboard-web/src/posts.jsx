@@ -15,7 +15,7 @@ function laneBadge(lane) {
   const bg = lane === "trajecktory" ? "var(--blue)" : "var(--accent)";
   return React.createElement("span", {
     className: "kbd",
-    style: { background: bg, color: "#0a0a0c", borderColor: bg, fontWeight: 700 },
+    style: { background: bg, color: "var(--on-accent)", borderColor: bg, fontWeight: 700 },
   }, `${m.label} → ${m.channelLabel}`);
 }
 
@@ -208,7 +208,7 @@ window.PostsTab = function PostsTab({ toast }) {
   return React.createElement("div", { className: "posts-tab", style: { padding: "18px 20px", maxWidth: "none", marginLeft: 0, marginRight: 0 } },
     React.createElement("h2", { style: { margin: "0 0 4px" } }, "Posts"),
     React.createElement("p", { style: { margin: "0 0 16px", color: "var(--text-dim)", fontSize: 13, maxWidth: 720 } },
-      "Draft posts for two lanes: Professional lands on LinkedIn (the lane that earns screens), trajecktory lands on X (build in public). Write your own or have Claude draft one, edit either, then queue it and set a target time. To publish, go to the Content → Publish tab, preview, and push to Buffer. Nothing posts automatically."),
+      "Draft posts for two lanes: Professional lands on LinkedIn (the lane that earns screens), trajecktory is the build in public lane, also on LinkedIn. Write your own or have Claude draft one, edit either, then queue it and set a target time. To publish, go to the Content → Publish tab, preview, and push to Buffer. Nothing posts automatically."),
 
     // Connect-Buffer callout — the one-time setup that makes "schedule the queue" work.
     React.createElement("details", { className: "card", style: { marginBottom: 16, borderColor: "var(--border)", padding: "10px 14px" } },
@@ -216,7 +216,7 @@ window.PostsTab = function PostsTab({ toast }) {
         "First time? Connect Buffer to publish →"),
       React.createElement("div", { style: { marginTop: 10, fontSize: 12.5, color: "var(--text-dim)", lineHeight: 1.7 } },
         React.createElement("p", { style: { margin: "0 0 8px" } },
-          "This composer drafts and queues. Buffer is what actually schedules your posts to LinkedIn and X. Connect it once, then publish from the Content → Publish tab:"),
+          "This composer drafts and queues. Buffer is what actually schedules your posts to LinkedIn. Connect it once, then publish from the Content → Publish tab:"),
         React.createElement("ol", { style: { margin: "0 0 8px", paddingLeft: 18 } },
           React.createElement("li", null, "Add your personal Buffer API key in Setup → API keys → Social posting (one time)."),
           React.createElement("li", null, "Draft posts here, queue the ones you want, and give each a target time."),

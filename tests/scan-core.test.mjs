@@ -9,6 +9,7 @@
  */
 
 import { normalizeUrl, buildTitleFilter, buildLocationFilter, normalizeForMatch, scoreOffer, expandTitleMatrix, findLooseRun, matchesRankedProximity, containsWholePhrase } from '../lib/scan-core.mjs';
+import { isSafeScanOfferUrl } from '../scan.mjs';
 
 let passed = 0, failed = 0;
 function check(cond, msg) {
@@ -17,6 +18,12 @@ function check(cond, msg) {
 }
 
 console.log('scan-core.test.mjs');
+
+check(isSafeScanOfferUrl('https://jobs.example.test/zorblax/widget-lead') === true,
+  'scanner accepts a public HTTPS posting URL');
+for (const url of ['ftp://jobs.example.test/zorblax', 'local:jds/zorblax.md', 'http://localhost./job', 'http://100.100.100.200/job']) {
+  check(isSafeScanOfferUrl(url) === false, `scanner drops unsafe offer URL: ${url}`);
+}
 
 // ── normalizeUrl (dedup key) ──────────────────────────────────────────────────
 check(normalizeUrl('https://x.com/jobs/1/application') === 'https://x.com/jobs/1',

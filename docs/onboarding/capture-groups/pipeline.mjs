@@ -156,6 +156,11 @@ export async function capture({ page }) {
   await page.waitForSelector('.pl-tbl tbody tr');
   await park(page);
   await shotTight(page, 'pl-discovery', 1000);
+  await page.locator('button', { hasText: 'Board health' }).first().click();
+  await page.waitForTimeout(500);
+  await shotTight(page, 'pl-board-health', 520);
+  await page.locator('button', { hasText: 'Pending live' }).first().click();
+  await page.waitForTimeout(300);
 
   // == Analytics ==
   await clickSub(page, 'Analytics', { exact: true });

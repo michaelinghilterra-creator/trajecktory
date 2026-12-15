@@ -136,7 +136,7 @@ the running dashboard on `http://localhost:3333`, ready for the Launchpad setup.
 > and "Threat Intelligence", "java" dropped "JavaScript") — now whole-token only;
 > and scan-history never aged out "skipped_dup" entries, permanently blocking real
 > repostings — now aged like "added". (Note: a separate auth issue can surface as a
-> 401 if the user's `claude login` token has expired; re-run `claude login`.) v1.7.8
+> 401 if the user's `claude auth login` token has expired; re-run `claude auth login`.) v1.7.8
 > **un-bundled the workflow**: every
 > left-sidebar command (Expand Coverage, API Scan, Agent Scan, Liveness Gate, Evaluate
 > Pipeline, Merge Tracker, Verify, Health) now runs exactly one thing, so the user runs
@@ -166,10 +166,10 @@ the running dashboard on `http://localhost:3333`, ready for the Launchpad setup.
 - **Evaluate / Scan** run on each user's **own Claude Pro/Max login** via the
   bundled `claude` CLI. CONFIRMED on the v1.7.1 VM test: the bundled CLI does NOT
   inherit the Claude Desktop sign-in (separate credential stores), so eval/scan
-  need a one-time bundled `claude login`. The launcher no longer attempts an
+  need a one-time bundled `claude auth login`. The launcher no longer attempts an
   interactive login (it hung when run hidden); the dashboard and all data views
   start fine without it. The Launchpad's First Evaluation step has a **"Sign in to
-  Claude"** button that opens a console running the bundled `claude login`. No API
+  Claude"** button that opens a console running the bundled `claude auth login`. No API
   key, no cost to you.
 - **Resume / cover-letter / outreach drafts** use the user's **own Anthropic API
   key**, prompted (optionally) during install and written to
@@ -200,7 +200,7 @@ the running dashboard on `http://localhost:3333`, ready for the Launchpad setup.
    server, the dashboard opens in your DEFAULT browser (set Chrome as default to
    avoid Edge), the Launchpad lets you walk setup (engine-ready gates; missing
    CV/profile/portals are to-dos, not blockers), and a draft uses the key.
-   Evaluate / Scan need the one-time bundled `claude login` (see Credential model).
+   Evaluate / Scan need the one-time bundled `claude auth login` (see Credential model).
    The Start Menu / desktop shortcut is a fallback that runs the same
    `launch-trajecktory.ps1`.
 

@@ -46,6 +46,13 @@ const throws = (fn, label) => {
 
 console.log('security.test.mjs');
 
+const { normalizeGuardPath, isOwnLoopbackOrigin } = await import('../dashboard-web/server/lib/request-guard.mjs');
+check(normalizeGuardPath('/API/google/health/') === '/api/google/health', 'guard paths ignore case and trailing slashes');
+check(isOwnLoopbackOrigin('http://localhost:3333', 'localhost:3333'), 'the dashboard own localhost origin is accepted');
+check(isOwnLoopbackOrigin('http://127.0.0.1:3333', '127.0.0.1:3333'), 'the dashboard own numeric loopback origin is accepted');
+check(!isOwnLoopbackOrigin('http://localhost:4444', 'localhost:3333'), 'another local port is refused');
+check(isOwnLoopbackOrigin(undefined, 'localhost:3333'), 'a missing Origin remains valid for CLI callers');
+
 // ── 1. .env values cannot carry a line break ─────────────────────────────────
 const { assertEnvValue } = await import('../dashboard-web/server/routes/setup.mjs');
 

@@ -841,7 +841,7 @@ function PrintMenu({ onPick, cram = true }) {
           position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 40,
           padding: 4, minWidth: 232, boxShadow: 'var(--shadow)',
         }}>
-          <div className="ib-navitem" onClick={() => pick('full')} style={{ borderLeft: 'none' }}>
+          <div className="ib-navitem" {...window.tjkPressable(() => pick('full'))} style={{ borderLeft: 'none' }}>
             <span className="lb" style={{ color: 'var(--text)' }}>
               Full prep document
               <div className="dim" style={{ fontSize: 10.5, marginTop: 1 }}>Everything, with contents</div>
@@ -849,7 +849,7 @@ function PrintMenu({ onPick, cram = true }) {
           </div>
           <div
             className="ib-navitem"
-            onClick={cram ? () => pick('cram') : undefined}
+            {...(cram ? window.tjkPressable(() => pick('cram')) : {})}
             style={{ borderLeft: 'none', opacity: cram ? 1 : 0.45, cursor: cram ? 'pointer' : 'not-allowed' }}
             title={cram ? '' : 'This document has no opener, hero story or questions to ask'}
           >
