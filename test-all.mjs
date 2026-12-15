@@ -693,6 +693,7 @@ for (const suite of [
   'tests/read-scope-cache.test.mjs',
   'tests/full-speed.test.mjs',
   'tests/merge-drops.test.mjs',
+  'tests/server-request-guard.test.mjs',
   'tests/referral-link-index.test.mjs',
   'tests/referral-conversion.test.mjs',
   'tests/contacts-characterization.test.mjs',

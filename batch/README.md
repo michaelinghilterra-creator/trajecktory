@@ -24,6 +24,10 @@ Process multiple job offers in parallel via `claude -p` workers. Each worker run
    ./batch/batch-runner.sh
    ```
 
+   Workers use the evaluation sandbox by default. `--sandbox` remains accepted
+   for compatibility. Use `--unsafe` only when you deliberately want to disable
+   the sandbox and permission checks; the runner prints a warning when you do.
+
 4. **Results** are automatically merged into `data/applications.md` and verified with `verify-pipeline.mjs` at the end of the run.
 
 ## Options

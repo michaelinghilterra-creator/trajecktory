@@ -252,7 +252,7 @@ export function main(argv = process.argv.slice(2), dependencies = {}) {
   const prepArgs = [path.join(options.repo, 'batch', 'obsidian-prep.mjs'), flag('source'), options.source,
     flag('triaged'), options.triaged, flag('dupes'), options.dupes, flag('apply'), flag('max'), String(options.max), flag('repo'), options.repo];
   const drainArgs = [path.join(options.repo, 'batch', 'drain-wrapper.sh'), flag('fresh')];
-  if (options.sandbox) drainArgs.push(flag(''), flag('sandbox'));
+  drainArgs.push(flag(''), options.sandbox ? flag('sandbox') : flag('unsafe'));
   const postfixArgs = [path.join(options.repo, 'batch', 'obsidian-postfix.mjs'), flag('source'), options.source,
     flag('dest'), options.triaged, flag('apply'), flag('repo'), options.repo];
 

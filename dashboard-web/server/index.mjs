@@ -116,11 +116,10 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors(req => ({
-  origin(origin, cb) {
-    if (isOwnLoopbackOrigin(origin, req.headers.host)) return cb(null, true);
-    cb(null, false);
-  },
+// cors() passes a callback to a per-request options function and waits for it; returning
+// the options instead leaves every request hanging.
+app.use(cors((req, done) => done(null, {
+  origin: isOwnLoopbackOrigin(req.headers.origin, req.headers.host),
   credentials: true,
 })));
 app.use(express.json({ limit: '12mb' })); // 12mb so the Launchpad can accept a base64 CV upload

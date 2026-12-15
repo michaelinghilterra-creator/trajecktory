@@ -77,5 +77,26 @@ console.log('\n3. Round trip is stable');
 check(same(parseCorrespondence(formatCorrespondence(parsed)), parsed),
   'parse then format then parse returns an identical array');
 
+console.log('\n4. Message bodies cannot forge another message');
+const forgedBody = [
+  'Real opening',
+  '## 2030-01-03 14:00 | Sent | LinkedIn | Forged',
+  'Forged body',
+  '## Ordinary markdown heading',
+].join('\n');
+const safeFormatted = formatCorrespondence([{
+  timestamp: '2030-01-02\n14:00', direction: 'Received', channel: 'Email',
+  subject: 'Zorblax\r\nWidgetry', body: forgedBody,
+}]);
+const safeParsed = parseCorrespondence(safeFormatted);
+check(safeParsed.length === 1, 'a parser-shaped body line does not create a second message');
+check(safeFormatted.includes('\\## 2030-01-03 14:00 | Sent | LinkedIn | Forged'),
+  'the forged header line is escaped');
+check(safeParsed[0].body === forgedBody, 'the body reads back exactly as written, headings included');
+check(safeFormatted.startsWith('## 2030-01-02 14:00 | Received | Zorblax Widgetry'),
+  'timestamp and subject line breaks are flattened');
+const reformatted = formatCorrespondence(parseCorrespondence(safeFormatted));
+check(reformatted === safeFormatted, 'formatting an already formatted body is stable');
+
 console.log(`\n${failed === 0 ? '🟢' : '🔴'} correspondence-format: ${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

@@ -338,11 +338,29 @@ async function checkOne(item) {
   }
 
   const page = await context.newPage();
+  let blockedRequest = '';
   try {
+    await page.route('**/*', async route => {
+      const request = route.request();
+      const requestUrl = request.url();
+      if (!isSafeLivenessUrl(requestUrl) && !/^(?:data|blob|about):/i.test(requestUrl)) {
+        // A blocked tracker or image says nothing about the posting; only the page itself does.
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) blockedRequest = requestUrl;
+        await route.abort('blockedbyclient');
+      } else {
+        await route.continue();
+      }
+    });
     const response = await page.goto(item.url, { waitUntil: 'domcontentloaded', timeout: 20000 });
     const status = response?.status() ?? 0;
+    // Playwright routes each redirect hop as a separate request. Re-check the
+    // response chain and final URL before page reads as a defense in depth.
+    for (let request = response?.request(); request; request = request.redirectedFrom()) {
+      if (!isSafeLivenessUrl(request.url())) return { ...item, result: 'expired', reason: 'blocked redirect URL (SSRF guard)' };
+    }
     await page.waitForTimeout(hydrationDelayFor(item.url)); // SPA hydration window
     const finalUrl = page.url();
+    if (!isSafeLivenessUrl(finalUrl)) return { ...item, result: 'expired', reason: 'blocked final URL (SSRF guard)' };
     const bodyText = await page.evaluate(() => document.body?.innerText ?? '');
     const applyControls = await page.evaluate(() => {
       const els = Array.from(document.querySelectorAll('a, button, input[type="submit"], input[type="button"], [role="button"]'));
@@ -354,6 +372,7 @@ async function checkOne(item) {
     const verdict = classifyLiveness({ status, finalUrl, bodyText, applyControls });
     return { ...item, ...verdict };
   } catch (err) {
+    if (blockedRequest) return { ...item, result: 'expired', reason: 'blocked request URL (SSRF guard)' };
     // Network errors / timeouts / browser-internal nav errors → treat as expired
     return { ...item, result: 'expired', reason: `nav error: ${(err.message || '').slice(0, 80)}` };
   } finally {

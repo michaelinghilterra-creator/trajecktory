@@ -32,10 +32,18 @@ async function probePage(page, url) {
   const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
   const status = response?.status() ?? 0;
 
+  // Playwright routes each redirected request as a new request. Check the
+  // response chain and final page URL too, before reading page content, as a
+  // defense if browser routing behavior changes or a request bypasses routing.
+  for (let request = response?.request(); request; request = request.redirectedFrom()) {
+    if (!isSafeLivenessUrl(request.url())) return { result: 'expired', reason: 'refused: redirect to a non-public URL' };
+  }
+
   // Give SPAs (Ashby, Lever, Workday) time to hydrate
   await page.waitForTimeout(2000);
 
   const finalUrl = page.url();
+  if (!isSafeLivenessUrl(finalUrl)) return { result: 'expired', reason: 'refused: final URL is non-public' };
   const bodyText = await page.evaluate(() => document.body?.innerText ?? '');
   const applyControls = await page.evaluate(() => {
     const candidates = Array.from(
@@ -92,12 +100,26 @@ async function checkUrl(browser, sharedPage, url, isolated) {
   }
 
   const page = isolated ? await browser.newPage() : sharedPage;
+  let blockedRequest = '';
   try {
+    await page.route('**/*', async route => {
+      const request = route.request();
+      const requestUrl = request.url();
+      if (!isSafeLivenessUrl(requestUrl) && !/^(?:data|blob|about):/i.test(requestUrl)) {
+        // A blocked tracker or image says nothing about the posting; only the page itself does.
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) blockedRequest = requestUrl;
+        await route.abort('blockedbyclient');
+      } else {
+        await route.continue();
+      }
+    });
     return await probePage(page, url);
   } catch (err) {
+    if (blockedRequest) return { result: 'expired', reason: 'refused: request to a non-public URL' };
     // A timeout or network error says nothing about the posting.
     return { result: 'uncertain', reason: `navigation error: ${err.message.split('\n')[0]}` };
   } finally {
+    await page.unroute('**/*').catch(() => {}); // the page may already be gone
     if (isolated) await page.close();
   }
 }

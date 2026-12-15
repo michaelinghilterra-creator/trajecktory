@@ -12,6 +12,14 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 $InstallDir = $PSScriptRoot
 $stopped = $false
+$nodeRoot = [System.IO.Path]::GetFullPath((Join-Path $InstallDir 'node'))
+$nodePrefix = $nodeRoot.TrimEnd('\') + '\'
+
+function Test-TrajectoryServerProcess($Process) {
+  if (-not $Process -or -not $Process.Path) { return $false }
+  $exe = [System.IO.Path]::GetFullPath($Process.Path)
+  return $exe.StartsWith($nodePrefix, [System.StringComparison]::OrdinalIgnoreCase)
+}
 
 # 1. Preferred: the exact PID recorded at launch.
 $pidFile = Join-Path $InstallDir '.tjk-pid'
@@ -19,11 +27,14 @@ if (Test-Path $pidFile) {
   $recorded = (Get-Content $pidFile -Raw).Trim()
   if ($recorded -match '^\d+$') {
     $proc = Get-Process -Id ([int]$recorded)
-    if ($proc) {
+    if (Test-TrajectoryServerProcess $proc) {
       Write-Host "Stopping trajecktory (pid $($proc.Id))"
       Stop-Process -Id $proc.Id -Force
       $stopped = $true
     }
+  }
+  if (-not $stopped) {
+    Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
   }
 }
 
@@ -37,10 +48,12 @@ if (-not $stopped) {
   }
   foreach ($c in (Get-NetTCPConnection -LocalPort $port -State Listen)) {
     $proc = Get-Process -Id $c.OwningProcess
-    if ($proc) {
+    if (Test-TrajectoryServerProcess $proc) {
       Write-Host "Stopping trajecktory (pid $($proc.Id), port $port)"
       Stop-Process -Id $proc.Id -Force
       $stopped = $true
+    } elseif ($proc) {
+      Write-Host "Port $port belongs to another program (pid $($proc.Id)); leaving it running."
     }
   }
 }

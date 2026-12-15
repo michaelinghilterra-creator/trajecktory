@@ -22,7 +22,7 @@ All scripts live in the project root as `.mjs` modules and are exposed via `npm 
 | Direct: `node tests/reviewed-binaries.test.mjs` | `lib/reviewed-binaries.mjs`, `tests/reviewed-binaries.test.mjs` | Require every tracked binary blob to have an explicit privacy review |
 | Direct: `node batch/obsidian-prep.mjs` | `batch/obsidian-prep.mjs` | Deduplicate and stage Obsidian notes for evaluation |
 | Direct: `bash batch/drain-wrapper.sh` | `batch/drain-wrapper.sh` | Drain a staged batch in groups with one retry pass |
-| Direct: `bash batch/batch-runner.sh --sandbox` | `batch/batch-runner.sh` | Run workers with the dashboard evaluation sandbox policy |
+| Direct: `bash batch/batch-runner.sh` | `batch/batch-runner.sh` | Run workers with the dashboard evaluation sandbox policy by default; `--unsafe` is the explicit opt-out |
 | Direct: `node batch/obsidian-postfix.mjs` | `batch/obsidian-postfix.mjs` | Repair URLs and archive notes backed by valid reports |
 | Direct: `node batch/obsidian-nightly.mjs` | `batch/obsidian-nightly.mjs` | Run the locked unattended Obsidian evaluation chain |
 

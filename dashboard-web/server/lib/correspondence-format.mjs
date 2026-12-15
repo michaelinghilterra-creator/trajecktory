@@ -35,6 +35,19 @@ const DIRECTIONS = new Map([
   ['received', 'Received'],
   ['draft', 'Draft'],
 ]);
+// The parser ends a message at any line starting with "## ". In a body, such a line either
+// forged another message or cut off the rest of the text on the next save, so it is written
+// with a leading backslash, which parseCorrespondence removes again.
+const BODY_HEADING = /^(\\*)## /gm;
+const ESCAPED_HEADING = /^\\(\\*)## /gm;
+
+function flattenHeaderField(value) {
+  return String(value ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').trim();
+}
+
+function neutralizeBodyHeaders(value) {
+  return String(value ?? '').replace(BODY_HEADING, '\\$1## ');
+}
 
 function normalizeDirection(value) {
   return DIRECTIONS.get(String(value || '').trim().toLowerCase()) || '';
@@ -56,7 +69,7 @@ export function parseCorrespondence(text) {
       direction,
       channel: normalizeChannel(match[3]),
       subject: match[4].trim(),
-      body: match[5].trim(),
+      body: match[5].trim().replace(ESCAPED_HEADING, '$1## '),
     });
   }
   return messages;
@@ -74,6 +87,9 @@ export function formatCorrespondence(messages) {
     // Only LinkedIn is written; Email is the implied default and stays absent, so
     // the file keeps the shape legacy rows already have.
     const channel = normalizeChannel(message.channel) === 'LinkedIn' ? 'LinkedIn | ' : '';
-    return `## ${message.timestamp} | ${direction} | ${channel}${message.subject}\n\n${message.body}\n`;
+    const timestamp = flattenHeaderField(message.timestamp);
+    const subject = flattenHeaderField(message.subject);
+    const body = neutralizeBodyHeaders(message.body);
+    return `## ${timestamp} | ${direction} | ${channel}${subject}\n\n${body}\n`;
   }).join('\n');
 }

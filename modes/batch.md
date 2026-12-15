@@ -61,6 +61,10 @@ batch/
 batch/batch-runner.sh [OPTIONS]
 ```
 
+The evaluation sandbox is enabled by default. `--sandbox` is an accepted no-op.
+Only `--unsafe` disables it and reaches Claude Code's skipped-permissions mode.
+`TJK_BATCH_SANDBOX=0` does not disable the sandbox.
+
 Options:
 - `--dry-run` — list pending jobs without executing
 - `--retry-failed` — retry only failed jobs

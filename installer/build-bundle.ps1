@@ -138,18 +138,21 @@ if ($GitFileVer -notlike "$GitVersion*") {
 $GitExpectedSha = 'AF12577D0FDFF74243A5988197AA49B957D5044EDC17004F6DDF0768996F1DCA'  # 2.55.0.3
 $GitExpectedSigner = 'CN=Johannes Schindelin'
 
-$sig = Get-AuthenticodeSignature $GitOut
-if ($sig.Status -ne 'Valid') {
-  throw "Git installer signature is '$($sig.Status)', not Valid. Refusing to bundle it. Source: $GitUrl"
+function Test-GitInstallerIntegrity {
+  $sig = Get-AuthenticodeSignature $GitOut
+  if ($sig.Status -ne 'Valid') {
+    throw "Git installer signature is '$($sig.Status)', not Valid. Refusing to bundle it. Source: $GitUrl"
+  }
+  if ($sig.SignerCertificate.Subject -notlike "$GitExpectedSigner*") {
+    throw "Git installer is signed by an unexpected party: '$($sig.SignerCertificate.Subject)'. Expected $GitExpectedSigner. Source: $GitUrl"
+  }
+  $GitGotSha = (Get-FileHash $GitOut -Algorithm SHA256).Hash.ToUpperInvariant()
+  if ($GitGotSha -ne $GitExpectedSha.ToUpperInvariant()) {
+    throw "Git installer FAILED its pinned hash.`n  expected $GitExpectedSha`n  got      $GitGotSha`n  from     $GitUrl`nIf you bumped the Git version, verify the new file's signature and then update `$GitExpectedSha."
+  }
+  Write-Host "  Git installer signature + SHA256 OK ($($sig.SignerCertificate.Subject.Split(',')[0]))"
 }
-if ($sig.SignerCertificate.Subject -notlike "$GitExpectedSigner*") {
-  throw "Git installer is signed by an unexpected party: '$($sig.SignerCertificate.Subject)'. Expected $GitExpectedSigner. Source: $GitUrl"
-}
-$GitGotSha = (Get-FileHash $GitOut -Algorithm SHA256).Hash.ToUpperInvariant()
-if ($GitGotSha -ne $GitExpectedSha.ToUpperInvariant()) {
-  throw "Git installer FAILED its pinned hash.`n  expected $GitExpectedSha`n  got      $GitGotSha`n  from     $GitUrl`nIf you bumped the Git version, verify the new file's signature and then update `$GitExpectedSha."
-}
-Write-Host "  Git installer signature + SHA256 OK ($($sig.SignerCertificate.Subject.Split(',')[0]))"
+Test-GitInstallerIntegrity
 
 # ── 3. Stage the tracked tree — exactly what the public repo ships ────────────
 # Use `git archive` so ONLY committed files reach the payload. The working tree
@@ -179,9 +182,9 @@ foreach ($f in 'config\profile.example.yml', 'templates\portals.example.yml', 'm
 
 # ── 4. Install production deps with the BUNDLED Node (matches the runtime) ─────
 Write-Host "npm ci (root, omit dev) ..."
-& $NpmCmd --prefix $PayloadApp ci --omit=dev
+& $NpmCmd --prefix $PayloadApp ci --omit=dev --ignore-scripts
 Write-Host "npm ci (dashboard-web, incl. dev for esbuild build.mjs) ..."
-& $NpmCmd --prefix (Join-Path $PayloadApp 'dashboard-web') ci
+& $NpmCmd --prefix (Join-Path $PayloadApp 'dashboard-web') ci --ignore-scripts
 
 # ── 5. Bundle Claude Code into the portable Node (eval/scan run on it) ─────────
 # Installs claude + claude.cmd under payload\node so it is on PATH at runtime.
@@ -388,4 +391,11 @@ if (Test-Path $piiScript) {
 # ── 8. Report ─────────────────────────────────────────────────────────────────
 $sizeMB = [math]::Round((Get-ChildItem $Payload -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
 Write-Host "`nPayload staged at $Payload ($sizeMB MB)."
-Write-Host "Next: compile installer\trajecktory.iss with Inno Setup to produce TrajecktorySetup.exe."
+Test-GitInstallerIntegrity
+$IsccExe = @(
+  (Join-Path $env:ProgramFiles 'Inno Setup 7\ISCC.exe'),
+  (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe')
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $IsccExe) { $IsccExe = 'ISCC.exe' }
+$IssFile = Join-Path $InstallerDir 'trajecktory.iss'
+Write-Host "Next: & `"$IsccExe`" `"$IssFile`""

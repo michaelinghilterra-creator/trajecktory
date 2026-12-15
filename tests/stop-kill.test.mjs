@@ -14,7 +14,13 @@
  */
 
 import { spawn } from 'child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { agentChildren, killAgentChild } from '../dashboard-web/server/routes/agent.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const installerStop = fs.readFileSync(path.join(root, 'installer', 'stop-trajecktory.ps1'), 'utf8');
 
 let failures = 0;
 function check(name, cond) {
@@ -23,6 +29,12 @@ function check(name, cond) {
 }
 
 async function main() {
+  check('installer stop validates executable path under the bundled node directory',
+    /Test-TrajectoryServerProcess/.test(installerStop) && /StartsWith\(\$nodePrefix/.test(installerStop));
+  check('installer stop removes a stale recorded pid file',
+    /Remove-Item \$pidFile -Force/.test(installerStop));
+  check('installer stop leaves an unrelated port owner running',
+    /belongs to another program/.test(installerStop));
   // A child that would run effectively forever unless killed.
   const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 100000)'], { windowsHide: true });
   const jobId = 'stop-kill-test';
