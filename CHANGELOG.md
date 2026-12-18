@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.35.1](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.35.0...v5.35.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* stop correspondence reads from rerunning a whole-table query per contact ([#570](https://github.com/michaelinghilterra-creator/trajecktory/issues/570)) ([12a63cb](https://github.com/michaelinghilterra-creator/trajecktory/commit/12a63cb1c6bce79169252c37a9b46f5443073777))
+
 ## [5.35.0](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.34.7...v5.35.0) (2026-12-15)
 
 
