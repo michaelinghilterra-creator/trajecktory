@@ -135,11 +135,11 @@ router.post('/api/setup/preflight', (req, res) => {
 // NOTE: the exact console-spawn quoting is pending a clean-VM confirmation.
 router.post('/api/claude-login', (req, res) => {
   try {
-    const { command, bundled } = claudeCommand(SETUP_ROOT);
+    const { bundled, options } = claudeCommand(SETUP_ROOT);
     forgetAuthStatus();
     // `auth login` is the real command. A bare `claude login` opens a chat with "login" typed in.
-    const child = spawn('cmd', ['/c', 'start', 'Sign in to Claude', 'cmd', '/k', bundled ? command : 'claude.cmd', 'auth', 'login'],
-      { detached: true, stdio: 'ignore' });
+    const child = spawn('cmd', ['/c', 'start', 'Sign in to Claude', 'cmd', '/k', 'claude.cmd', 'auth', 'login'],
+      { ...options, detached: true, stdio: 'ignore' });
     // Fire-and-forget console window: if it fails to launch, the async 'error'
     // event has no listener and would surface as an uncaughtException (res has
     // already been sent). Log it instead.

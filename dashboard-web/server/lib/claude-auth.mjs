@@ -10,9 +10,17 @@ let cached = null;   // { at, value }
 let pending = null;
 
 // The bundled CLI sits beside the app (../node/claude.cmd); a dev checkout uses the one on PATH.
-export function claudeCommand(rootDir) {
-  const bundled = path.resolve(rootDir, '..', 'node', 'claude.cmd');
-  return fs.existsSync(bundled) ? { command: bundled, bundled: true } : { command: 'claude', bundled: false };
+// The command is always a bare name: the install folder reaches the shell through the working
+// directory and PATH, never as command text, so no character in it can be read as a command.
+export function claudeCommand(rootDir, env = process.env) {
+  const dir = path.resolve(rootDir, '..', 'node');
+  if (!fs.existsSync(path.join(dir, 'claude.cmd'))) return { command: 'claude', bundled: false, options: {} };
+  const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
+  return {
+    command: 'claude.cmd',
+    bundled: true,
+    options: { cwd: dir, env: { ...env, [key]: `${dir}${path.delimiter}${env[key] || ''}` } },
+  };
 }
 
 // `claude auth status` prints JSON with a loggedIn flag. Returns true, false, or null when it did not say.
@@ -23,7 +31,7 @@ export function parseAuthStatus(text) {
 
 function askCli(rootDir, spawnImpl) {
   return new Promise((resolve) => {
-    const { command } = claudeCommand(rootDir);
+    const { command, options } = claudeCommand(rootDir);
     const isWin = process.platform === 'win32';
     let out = '';
     let child;
@@ -32,8 +40,8 @@ function askCli(rootDir, spawnImpl) {
     timer.unref?.();
     try {
       child = isWin
-        ? spawnImpl('cmd', ['/d', '/c', command, 'auth', 'status'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
-        : spawnImpl(command, ['auth', 'status'], { stdio: ['ignore', 'pipe', 'ignore'] });
+        ? spawnImpl('cmd', ['/d', '/c', command, 'auth', 'status'], { ...options, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+        : spawnImpl(command, ['auth', 'status'], { ...options, stdio: ['ignore', 'pipe', 'ignore'] });
       child.stdout.on('data', (chunk) => { out += chunk; });
       child.on('error', () => finish(null));
       child.on('close', () => finish(parseAuthStatus(out)));

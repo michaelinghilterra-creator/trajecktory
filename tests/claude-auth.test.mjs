@@ -36,15 +36,16 @@ check(await ask('nonsense') === true, 'no clear answer keeps what the file says'
 check(await ask('{"loggedIn": false}') === false, 'an unclear answer is not kept');
 
 if (process.platform === 'win32') {
-  // A Windows user name with a space puts a space in the bundled path.
-  const home = join(rootDir, 'First Last');
+  // A Windows user name with a space or an ampersand puts it in the bundled path.
+  const home = join(rootDir, 'First & Last');
   mkdirSync(join(home, 'node'), { recursive: true });
   mkdirSync(join(home, 'trajecktory'), { recursive: true });
   writeFileSync(join(home, 'node', 'claude.cmd'), '@echo {"loggedIn": false, "args": "%1 %2"}\r\n');
   forgetAuthStatus();
   const app = join(home, 'trajecktory');
   check(claudeCommand(app).bundled, 'the bundled CLI is found beside the app');
-  check(await claudeSignedIn({ rootDir: app, fileSaysSignedIn: true, spawnImpl: spawn }) === false, 'a path with a space still runs');
+  check(claudeCommand(app).command === 'claude.cmd', 'the install path is never part of the command text');
+  check(await claudeSignedIn({ rootDir: app, fileSaysSignedIn: true, spawnImpl: spawn }) === false, 'a path with a space and an ampersand still runs');
 }
 
 const setup = readFileSync(new URL('../dashboard-web/server/routes/setup.mjs', import.meta.url), 'utf8');
