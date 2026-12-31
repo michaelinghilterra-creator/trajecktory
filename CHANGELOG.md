@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.35.2](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.35.1...v5.35.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep the install path out of the sign-in command line ([658f9d1](https://github.com/michaelinghilterra-creator/trajecktory/commit/658f9d1f49335d1eb39d992fad554b926ac619fa))
+* keep the install path out of the sign-in command line ([12c6099](https://github.com/michaelinghilterra-creator/trajecktory/commit/12c60995ac1bbedb50a6ca908fe3b767abf347e6))
+
 ## [5.35.1](https://github.com/michaelinghilterra-creator/trajecktory/compare/v5.35.0...v5.35.1) (2026-12-18)
 
 
